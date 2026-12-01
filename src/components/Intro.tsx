@@ -5,6 +5,7 @@ import {
   Github,
   Linkedin,
   Mail,
+  Newspaper,
   Radio,
   Volume2,
 } from "lucide-react";
@@ -97,6 +98,10 @@ export function Intro({ onExplore }: { onExplore: () => void }) {
               <FolderOpen aria-hidden="true" />
               Explore projects
             </button>
+            <a href="/blog" className="project-control">
+              <Newspaper aria-hidden="true" />
+              Read blog
+            </a>
           </div>
           <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             {visited > 0 || eggs > 0

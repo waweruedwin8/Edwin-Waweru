@@ -1,8 +1,17 @@
 # Edwin Waweru Portfolio
 
-A single-page music console with a playable 3D district, a changing soundtrack, and a searchable project catalog.
+A single-page music console with a playable 3D district, a changing soundtrack, a searchable project catalog, and a technical blog.
 
 This project was built with [Lovable](https://lovable.dev).
+
+## Blog
+
+- Posts live in `src/blog/posts/*.md`.
+- Blog index: `/blog`; post page: `/blog/<slug>`.
+- New posts on `main` can auto-publish to DEV.to via `.github/workflows/publish-devto.yml`.
+- Add GitHub repo secret `DEVTO_API_KEY` (DEV > Settings > Extensions > API Keys).
+- After first DEV publish, add `devtoId` to the post frontmatter so updates go to the same DEV article.
+- See `src/blog/README.md` for frontmatter, images/diagrams, and sharing workflow.
 
 ## Build with Lovable
 

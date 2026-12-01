@@ -1,0 +1,28 @@
+name: Publish blog posts to DEV
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/blog/posts/**/*.md"
+      - "scripts/publish-devto.mjs"
+      - ".github/workflows/publish-devto.yml"
+  workflow_dispatch:
+
+jobs:
+  publish-devto:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Publish/update posts on DEV.to
+        env:
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          SITE_BASE_URL: https://edwinwaweru.dev
+        run: node scripts/publish-devto.mjs

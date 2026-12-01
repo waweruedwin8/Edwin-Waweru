@@ -6,6 +6,7 @@ import {
   Headphones,
   Linkedin,
   Mail,
+  Newspaper,
   Radar,
   Volume2,
   VolumeX,
@@ -109,6 +110,9 @@ export function Hud({ onExplore }: { onExplore: () => void }) {
           >
             <FolderOpen aria-hidden="true" />
           </button>
+          <a href="/blog" className="icon-control" aria-label="Read blog" title="Read blog">
+            <Newspaper aria-hidden="true" />
+          </a>
           <ThemeControl />
           <button
             type="button"
