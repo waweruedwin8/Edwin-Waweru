@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  FileText,
   FolderOpen,
   Github,
   Linkedin,
@@ -14,7 +15,12 @@ import { useWorld } from "@/world/store";
 import { COMPLETE_EGGS, COMPLETE_ZONES } from "@/world/score";
 import { ThemeControl } from "./ThemeControl";
 
-const GLYPHS = { GitHub: Github, LinkedIn: Linkedin, Email: Mail } as const;
+const GLYPHS = {
+  GitHub: Github,
+  LinkedIn: Linkedin,
+  Email: Mail,
+  Resume: FileText,
+} as const;
 const PROJECT_COUNT = Object.values(PROJECT_GROUPS).reduce(
   (total, groups) =>
     total + groups.reduce((count, group) => count + group.projects.length, 0),

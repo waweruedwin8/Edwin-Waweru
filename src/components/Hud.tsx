@@ -1,5 +1,6 @@
 import {
   Compass,
+  FileText,
   FolderOpen,
   Github,
   Headphones,
@@ -93,6 +94,7 @@ export function Hud({ onExplore }: { onExplore: () => void }) {
                 {link.label === "GitHub" && <Github className="size-3.5" />}
                 {link.label === "LinkedIn" && <Linkedin className="size-3.5" />}
                 {link.label === "Email" && <Mail className="size-3.5" />}
+                {link.label === "Resume" && <FileText className="size-3.5" />}
                 {link.label}
               </a>
             ))}

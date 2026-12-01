@@ -26,7 +26,7 @@ export const PROFILE = {
   location: "Nairobi, Kenya",
   handle: "waweruedwin8",
   tagline: "Backend systems, field operations, and tools for making music.",
-  bio: "I build backend and cloud software in Nairobi. At Fireside Group I work on dispatch, reporting, billing, and field operations. My independent projects span adaptive music tools, a Python database engine, and scout-verified rentals.",
+  bio: "I build backend and cloud software in Nairobi. At Fireside Group I contribute to dispatch, reporting, billing, fleet, and field operations systems across FDS, ISP, OSP, and Call IT workflows. My independent work spans adaptive music tools, a Python RDBMS, and scout-verified rentals.",
   links: [
     {
       label: "GitHub",
@@ -42,6 +42,11 @@ export const PROFILE = {
       label: "Email",
       handle: "waweruedwin8@gmail.com",
       href: "mailto:waweruedwin8@gmail.com",
+    },
+    {
+      label: "Resume",
+      handle: "Download PDF",
+      href: "/EDWIN_WAWERU_Resume.pdf",
     },
   ],
   certifications: [

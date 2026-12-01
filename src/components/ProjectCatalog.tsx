@@ -11,8 +11,8 @@ import "./project-catalog.css";
 const catalogSections = [
   { id: "spine", label: "Fireside Group" },
   { id: "signal", label: "Music and AI" },
-  { id: "vault", label: "Data and developer tools" },
-  { id: "commons", label: "Web and volunteer work" },
+  { id: "vault", label: "Data and Developer Tools" },
+  { id: "commons", label: "Web and Volunteer Work" },
 ] as const;
 
 export function ProjectGroups({
@@ -153,7 +153,10 @@ export function ProjectCatalog({ onClose }: { onClose: () => void }) {
         <header className="project-browser-header">
           <div>
             <h2 id="project-catalog-title">Explore projects</h2>
-            <p>Fireside Group, independent builds, and volunteer work.</p>
+            <p>
+              Fireside Group apps, FDS/ISP/OSP operations, independent builds, and
+              volunteer work.
+            </p>
           </div>
           <button
             type="button"
@@ -172,7 +175,7 @@ export function ProjectCatalog({ onClose }: { onClose: () => void }) {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search by project, department, or technology"
+              placeholder="Search by project, department, FDS/ISP/OSP, or technology"
             />
           </label>
           <div

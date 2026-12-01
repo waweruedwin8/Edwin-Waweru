@@ -16,13 +16,19 @@ const github = (name: string) => ({
   href: `https://github.com/waweruedwin8/${name}`,
 });
 
+const firesideRepo = (name: string) => ({
+  label: "Fireside GitHub",
+  href: `https://github.com/fireside101/${name}`,
+});
+
 const live = (href: string) => ({ label: "Visit site", href });
 
 const ticketOps: Project = {
   name: "Tadhkara / TicketOps",
-  scope: "Development and support",
+  scope: "Development and support · Fireside Group",
   description:
-    "Service-ticket workflows for assigning and dispatching jobs, updating status, collecting field evidence, and closing work. I contribute across the application and API, including information exchange with FleetNow and related fuel-control workflows.",
+    "Internal service-ticket platform for assigning, dispatching, updating, evidencing, and closing field work. I contribute across the Next.js application and API, including ISP/FTTH, OSP, FDS, Admin workflows, and information exchange with FleetNow and fuel-control related workflows.",
+  links: [live("https://tadhkara.firesideafrica.cloud")],
 };
 
 export type ProjectDistrictId = "signal" | "vault" | "commons" | "spine";
@@ -145,8 +151,18 @@ export const PROJECT_GROUPS: Record<
         {
           name: "Integriq Solutions",
           description:
-            "A responsive consultancy website with seven service pages that help prospective clients understand the company's offerings and make contact.",
-          links: [live("https://integriqsolutions.com/")],
+            "A responsive consultancy website for the Integriq brand with service pages, contact pathways, and a Cloudflare-hosted deployment.",
+          links: [
+            live("https://integriqsolutions.com/"),
+            github("Integriq-Solutions"),
+          ],
+        },
+        {
+          name: "Fireside Group Website / App Portal",
+          scope: "Related Fireside web presence",
+          description:
+            "Internal-facing Fireside Group web presence and app launcher for discovering company tools from a single portal.",
+          links: [live("https://fireside.africa/")],
         },
         {
           name: "Habeas Dockets",
@@ -161,171 +177,211 @@ export const PROJECT_GROUPS: Record<
   spine: [
     {
       title: "FDS · Fixed Data Services",
+      description:
+        "FDS covers fixed-data service delivery, deployment support, and operational reporting for Fireside teams.",
       projects: [
         ticketOps,
         {
           name: "FDS Operations Scoreboard",
-          scope: "Team project · contribution",
+          scope: "Team project · contribution · Fireside Group",
           description:
-            "A departmental view for reviewing FDS work, following operational progress, and preparing reports.",
+            "Departmental scoreboard for FDS Support, FDS Deployment, and FDS Overview. I contribute to views that help teams review work, follow operational progress, and prepare reports.",
+          links: [live("https://scoreboard.firesideafrica.cloud")],
+        },
+        {
+          name: "FDS Support and Deployment Workflows",
+          scope: "Related Fireside workflows",
+          description:
+            "Operational workflows used in FDS for support handling, deployment tracking, weekly reporting, and escalation visibility across teams.",
         },
       ],
     },
     {
       title: "ISP · Internet Service Provider",
       description:
-        "Service delivery, field maintenance, and reporting for the fiber network.",
+        "ISP covers internet service delivery, fiber/customer connectivity operations, field maintenance, and reporting across the service network.",
       projects: [
         {
           name: "ISP Operations Scoreboard",
-          scope: "Team project · contribution",
+          scope: "Team project · contribution · Fireside Group",
           description:
-            "A shared view of ISP operations and performance used for tracking work and weekly reporting.",
+            "Shared operations view for ISP/FTTH work, CRQ/INC tracking, performance, and weekly reporting. It supports operational visibility and command-center workflows.",
+          links: [live("https://scoreboard.firesideafrica.cloud")],
         },
         {
           name: "ISP and OSP Maintenance Work Tracker",
           scope: "Related Fireside tool",
           description:
-            "Mobile workflow for recording field issues, tracking maintenance, attaching evidence, and reporting closure.",
+            "Mobile and field workflow for recording network issues, tracking maintenance activity, attaching evidence, and reporting closure for ISP and OSP teams.",
         },
         {
           name: "Permit to Work and Toolbox Talk",
           scope: "Related Fireside tool",
           description:
-            "Field check-ins and records for work authorization and team safety briefings.",
+            "Field safety workflow for work authorization, team briefings, check-ins, and operational safety records before field execution.",
         },
       ],
     },
     {
       title: "OSP · Outside Plant",
+      description:
+        "OSP covers the physical fiber/network plant outside central facilities: field infrastructure, deployment, maintenance, and on-site operational work.",
       projects: [
         {
           name: "OSP Operations Scoreboard",
-          scope: "Team project · contribution",
+          scope: "Team project · contribution · Fireside Group",
           description:
-            "A departmental view of field progress and reporting for the physical fiber network.",
+            "Departmental view for Outside Plant progress, field reporting, and operational follow-up across the physical fiber network.",
+          links: [live("https://scoreboard.firesideafrica.cloud")],
         },
         {
-          name: "Cross-border field operations",
-          scope: "Built and deployed",
+          name: "Cross-border Field Operations",
+          scope: "Built and deployed · Fireside Group",
           description:
-            "Field tracking for Uganda that brings team deployment and equipment usage into the Nairobi operations view.",
+            "Field tracking for Uganda operations, bringing team deployment and equipment usage into the Nairobi operations view for cross-border coordination.",
         },
       ],
     },
     {
-      title: "Call IT and technical support",
+      title: "Call IT and Technical Support",
       projects: [
         {
           name: "FirePhone",
-          scope: "Team project · contribution",
+          scope: "Team project · contribution · Fireside Group",
           description:
-            "Call and ticket analytics for supervisors, with activity breakdowns, trends, and exports.",
+            "Call and ticket analytics platform for supervisors. It surfaces Yeastar CDR activity, ISP ticket context, trends, filters, exports, and audited recording access workflows.",
+          links: [github("FirePhone")],
         },
         {
           name: "ICT Assist",
-          scope: "Team project · contribution",
+          scope: "Team project · contribution · Fireside Group",
           description:
-            "Company-wide ICT help desk for service requests and technical support using Next.js, FastAPI, and PostgreSQL.",
+            "Company-wide ICT help desk for service requests and technical support. Built with Next.js, FastAPI, and PostgreSQL/Supabase, with API-first ticketing for department-agnostic integrations.",
+          links: [github("ICT-Assist")],
+        },
+        {
+          name: "Call IT Ticket Ops",
+          scope: "Operational workflow · Fireside Group",
+          description:
+            "Call IT ticket operations workflow for handling technical support requests, coordinating response, tracking status, and closing IT issues across teams.",
         },
         {
           name: "Linphone",
           scope: "Third-party tool I use",
           description:
-            "A SIP softphone I use for voice calls and IT support coordination.",
+            "SIP softphone used for voice calls and IT/support coordination in day-to-day operations.",
         },
       ],
     },
     {
-      title: "Field delivery, warehouse, and fleet",
+      title: "Field Delivery, Warehouse, and Fleet",
       projects: [
         {
           name: "Job Management System",
-          scope: "Built and maintained",
+          scope: "Built and maintained · Fireside Group",
           description:
-            "Digitized the project lifecycle from client enquiry and resource allocation to execution and invoicing.",
+            "Internal platform digitizing the project lifecycle from client enquiry and resource allocation to execution and invoicing.",
         },
         {
           name: "Warehouse Inventory System",
-          scope: "Team project · contribution",
+          scope: "Team project · contribution · Fireside Group",
           description:
-            "Inventory operations covering stock, requests, transfers, deliveries, and approvals.",
+            "Inventory operations platform covering stock-in, stock-out, requests, transfers, deliveries, gate control, approvals, and supplier-scoped warehouse records.",
+          links: [live("https://warehouse.firesideafrica.cloud")],
         },
         {
-          name: "FleetNow",
-          scope: "Team project · contribution",
+          name: "FleetNow / Fleet Platform",
+          scope: "Team project · contribution · Fireside Group",
           description:
-            "Vehicle and trip tracking for field operations, with related service tickets and fuel activity.",
+            "Vehicle and trip tracking for field operations, integrating live GPS telemetry, ISP tickets, maintenance work, fuel records, and business vehicle data through a source-of-truth architecture.",
+          links: [firesideRepo("fleet-now-platform")],
         },
         {
           name: "Fuel Control",
           scope: "Related Fireside tool",
           description:
-            "Operational reporting for fuel receipts, maintenance activity, and spending.",
+            "Operational reporting for fuel receipts, maintenance activity, and spending, supporting accountability across fleet operations.",
         },
         {
           name: "Planning Project Tracker",
           scope: "Related Fireside tool",
           description:
-            "Delivery dashboard for tracking project milestones and status.",
+            "Delivery dashboard for tracking project milestones, status, and planning visibility across operational teams.",
+          links: [live("https://planning-tracker.firesideafrica.cloud")],
         },
         {
           name: "Fireside Group Mobile",
           scope: "Related Fireside tool",
-          description: "Flutter app supporting Fireside staff in the field.",
+          description:
+            "Mobile application support for Fireside staff in the field, enabling operational access away from desktop workflows.",
         },
       ],
     },
     {
-      title: "Billing, reporting, and internal tools",
+      title: "Billing, Reporting, and Internal Tools",
       projects: [
         {
           name: "Automated Billing and Collections",
-          scope: "Built and maintained",
+          scope: "Built and maintained · Fireside Group",
           description:
-            "Kenya and Uganda payment tracking, alerts, and debtor-age analysis for reviewing outstanding payments.",
+            "Cross-border payment tracking and alert workflow for Kenya and Uganda, including debtor-age analysis to help teams review outstanding payments.",
         },
         {
           name: "Executive Dashboards",
-          scope: "Delivered",
+          scope: "Delivered · Fireside Group",
           description:
-            "Centralized weekly reporting on cost variance, project performance, and account health.",
+            "Centralized weekly reporting on cost variance, project performance, and account health for executive leadership.",
         },
         {
-          name: "Fireside Reports and Automated Reports",
+          name: "Fireside Reports / Automated Reports",
           scope: "Related Fireside tools",
           description:
-            "Weekly operations reporting, report presentation, and exports, with automated report generation.",
+            "Weekly operations reporting, report presentation, exports, and automated report generation. Includes Report Manager workflows for preparing and distributing operational reports.",
+          links: [firesideRepo("fs-automated-reports")],
         },
         {
           name: "Data Pull Studio",
-          scope: "Team project · contribution",
+          scope: "Team project · contribution · Fireside Group",
           description:
-            "Department and date-range selection, paginated data previews, and Excel exports for operations teams.",
+            "Operations data extraction interface with department/date-range selection, paginated previews, and Excel exports for reporting and analysis teams.",
         },
         {
           name: "Fireside Scorecard",
-          scope: "Team project · contribution",
+          scope: "Team project · contribution · Fireside Group",
           description:
-            "KPI tracking and performance review workflows for teams.",
+            "KPI tracking and performance review workflow for teams, supporting structured scorekeeping and operational accountability.",
+          links: [live("https://scorecard.firesideafrica.cloud")],
         },
         {
-          name: "People Directory",
-          scope: "Team project · contribution",
+          name: "Fireside PI DB / People Directory",
+          scope: "Team project · contribution · Fireside Group",
           description:
-            "Internal staff and vehicle directory used to look up operational records.",
+            "Personal information and vehicle source-of-truth system used for internal staff/vehicle records and operational lookups.",
+          links: [
+            live("https://fireside.firesideafrica.cloud"),
+            firesideRepo("fireside-pi-db"),
+          ],
         },
         {
           name: "Fireside Group App Portal",
           scope: "Related Fireside tool",
           description:
-            "Central starting point for staff to find company applications.",
+            "Central internal portal where staff can discover and launch Fireside applications from one place.",
+          links: [firesideRepo("firesidegroup")],
         },
         {
           name: "Repo Manager",
-          scope: "Team project · contribution",
+          scope: "Team project · contribution · Fireside Group",
           description:
-            "A Bash utility that guides developers through common Git workflows across multiple repositories.",
+            "Bash utility for managing common Git workflows across multiple repositories, reducing repetitive developer operations.",
+          links: [github("repo-manager")],
+        },
+        {
+          name: "Operations Scoreboard",
+          scope: "Team project · contribution · Fireside Group",
+          description:
+            "Cross-department operations scoreboard covering FTTH, OSP, FDS, and Premiour workflows, with role-based access, weekly snapshot workflows, and command-center operations.",
+          links: [live("https://scoreboard.firesideafrica.cloud")],
         },
       ],
     },
@@ -350,19 +406,31 @@ const learningRepositories = [
   "power_learn_project_scholaship",
   "sorting_algorithms",
   "University-of-Helsinki-Fullstack-Open",
+  "University-of-Helsinki-Tech-Courses",
   "user_programming",
+  "codingal_practice",
+  "Backend_Development",
 ];
 
 const otherRepositories = [
   "12-nights-of-code-web3_blockchain_etherium_solidity",
-  "Backend_Development",
   "binary_trees",
   "C-",
   "closures",
+  "demo-repo",
   "Fix_My_Code_Challenge",
+  "git-friend-clone",
+  "growing-futures",
+  "harmonic-maestro",
+  "interactive-melodies-showcase",
+  "maestro-aiv",
+  "mberi-tech-fullstack",
+  "Mberi_Tech_Backend",
   "my_projects",
   "Object-Oriented-Programming_Java",
   "Rock-Paper-Scissors-",
+  "role-insight-builder",
+  "Shella-Environmental-Youth-Group",
   "test",
   "waweruedwin8",
 ];
