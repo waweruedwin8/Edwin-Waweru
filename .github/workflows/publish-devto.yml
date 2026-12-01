@@ -5,24 +5,39 @@ on:
     branches: [main]
     paths:
       - "src/blog/posts/**/*.md"
+      - "public/blog/**"
+      - "src/blog/frontmatter.mjs"
       - "scripts/publish-devto.mjs"
       - ".github/workflows/publish-devto.yml"
   workflow_dispatch:
 
+concurrency:
+  group: publish-devto-main
+  cancel-in-progress: false
+
 jobs:
   publish-devto:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Publish/update posts on DEV.to
+      - name: Validate syndication payloads
+        run: node scripts/publish-devto.mjs --dry-run
+      - name: Sync canonical posts to DEV.to
         env:
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
-          SITE_BASE_URL: https://edwinwaweru.dev
-        run: node scripts/publish-devto.mjs
+        run: |
+          if [[ -z "$DEVTO_API_KEY" ]]; then
+            echo '::notice::DEV.to sync is inactive until DEVTO_API_KEY is configured.'
+          else
+            node scripts/publish-devto.mjs
+          fi

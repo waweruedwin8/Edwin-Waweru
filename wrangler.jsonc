@@ -1,15 +1,5 @@
 {
   "name": "edwin-waweru",
   "compatibility_date": "2026-08-08",
-  "workers_dev": true,
-  "routes": [
-    {
-      "pattern": "edwinwaweru.dev",
-      "custom_domain": true
-    },
-    {
-      "pattern": "www.edwinwaweru.dev",
-      "custom_domain": true
-    }
-  ]
+  "workers_dev": true
 }

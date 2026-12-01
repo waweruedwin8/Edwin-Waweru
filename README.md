@@ -40,4 +40,4 @@ Cloudflare Workers Builds uses the `main` branch and the `edwin-waweru` Worker. 
 
 For a local deployment, authenticate with `npx --yes wrangler@4.119.0 login --device`, select the Cloudflare account that manages `edwinwaweru.dev`, and run `npm run deploy`.
 
-The Worker uses Cloudflare-managed custom domains in the `edwinwaweru.dev` zone. Name.com is the registrar and the zone is delegated to Cloudflare.
+The Worker serves `edwinwaweru.dev` and `www.edwinwaweru.dev` through the Cloudflare dashboard’s Domains tab. Those bindings are managed in the dashboard so routine code deployments can use the existing build token without DNS permissions. Name.com is the registrar, and Cloudflare manages DNS.

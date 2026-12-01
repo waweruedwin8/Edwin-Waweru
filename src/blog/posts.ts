@@ -1,5 +1,5 @@
-import matter from "gray-matter";
-import { marked } from "marked";
+import { splitFrontmatter } from "./frontmatter.mjs";
+import { postMetadata, readingMinutes, validDate } from "./metadata";
 import type { BlogPost } from "./types";
 
 const rawPosts = import.meta.glob("./posts/*.md", {
@@ -8,52 +8,46 @@ const rawPosts = import.meta.glob("./posts/*.md", {
   eager: true,
 }) as Record<string, string>;
 
-function readingMinutes(text: string) {
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / 220));
-}
-
-function normalizeTags(value: unknown): string[] {
-  if (Array.isArray(value)) return value.map(String).filter(Boolean);
-  if (typeof value === "string")
-    return value
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean);
-  return [];
-}
-
-const allPosts: BlogPost[] = Object.entries(rawPosts)
-  .map(([path, raw]) => {
+const allPosts = Object.entries(rawPosts)
+  .flatMap(([path, raw]) => {
     const slug = path.split("/").pop()?.replace(/\.md$/, "") ?? "";
-    const { data, content } = matter(raw);
-    return {
-      slug,
-      title: String(data.title ?? slug),
-      summary: String(data.summary ?? ""),
-      date: String(data.date ?? ""),
-      updated: data.updated ? String(data.updated) : undefined,
-      tags: normalizeTags(data.tags),
-      coverImage: data.coverImage ? String(data.coverImage) : undefined,
-      coverAlt: data.coverAlt ? String(data.coverAlt) : undefined,
-      draft: Boolean(data.draft),
-      devtoId: data.devtoId ? Number(data.devtoId) : undefined,
-      canonicalUrl: data.canonicalUrl ? String(data.canonicalUrl) : undefined,
-      body: content.trim(),
-      readingMinutes: readingMinutes(content),
-    };
+    try {
+      const { data, content } = splitFrontmatter(raw);
+      const meta = postMetadata(data);
+      if (meta.draft) return [];
+
+      const post: BlogPost = {
+        ...meta,
+        slug,
+        title: meta.title || slug,
+        date: meta.date || validDate(slug.slice(0, 10)),
+        body: content.trim(),
+        readingMinutes: readingMinutes(content),
+      };
+      return [{ post, raw }];
+    } catch {
+      console.error(`Invalid blog frontmatter in ${path}`);
+      return [];
+    }
   })
-  .filter((post) => !post.draft)
-  .sort((a, b) => (a.date < b.date ? 1 : -1));
+  .sort(
+    (a, b) =>
+      b.post.date.localeCompare(a.post.date) ||
+      a.post.slug.localeCompare(b.post.slug),
+  );
 
 export function getAllPosts() {
-  return allPosts;
+  return allPosts.map(({ post }) => post);
 }
 
-export function getPostBySlug(slug: string) {
-  return allPosts.find((post) => post.slug === slug);
-}
+export async function getPostBySlug(slug: string) {
+  const entry = allPosts.find(({ post }) => post.slug === slug);
+  if (!entry) return undefined;
 
-export function renderPostMarkdown(markdown: string) {
-  return marked.parse(markdown, { async: false }) as string;
+  const bytes = new TextEncoder().encode(entry.raw);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const revision = Array.from(digest, (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  return { ...entry.post, revision };
 }

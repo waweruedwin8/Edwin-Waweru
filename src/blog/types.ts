@@ -3,13 +3,11 @@ export type BlogPost = {
   title: string;
   summary: string;
   date: string;
-  updated?: string;
+  updated: string;
   tags: string[];
-  coverImage?: string;
-  coverAlt?: string;
-  draft?: boolean;
-  devtoId?: number;
-  canonicalUrl?: string;
+  coverImage: string;
+  coverAlt: string;
+  draft: boolean;
   body: string;
   readingMinutes: number;
 };
