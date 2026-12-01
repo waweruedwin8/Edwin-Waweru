@@ -20,14 +20,21 @@ function BlogIndex() {
   return (
     <main className="min-h-[100dvh] bg-background px-5 py-10 text-foreground sm:px-10">
       <div className="mx-auto max-w-4xl">
-        <p className="panel-label text-signal">Blog</p>
-        <h1 className="mt-3 font-display text-6xl leading-none sm:text-7xl">
-          Technical Notes
-        </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Writing about backend systems, cloud, AI, operations tooling, and lessons
-          from building real products.
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="panel-label text-signal">Blog</p>
+            <h1 className="mt-3 font-display text-6xl leading-none sm:text-7xl">
+              Technical Notes
+            </h1>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Writing about backend systems, cloud, AI, operations tooling, and lessons
+              from building real products. Source of truth: <span className="text-foreground">edwinwaweru.dev/blog</span>.
+            </p>
+          </div>
+          <Link to="/blog/write" className="project-control">
+            Write a post
+          </Link>
+        </div>
 
         <div className="mt-10 grid gap-4">
           {posts.map((post) => (

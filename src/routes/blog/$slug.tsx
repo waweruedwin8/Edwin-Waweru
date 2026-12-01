@@ -62,9 +62,13 @@ function BlogPostPage() {
         <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold uppercase tracking-[0.14em]">
           <a className="project-control" href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noreferrer">Share on X</a>
           <a className="project-control" href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`} target="_blank" rel="noreferrer">Share on LinkedIn</a>
-          <a className="project-control" href={`https://dev.to/new`} target="_blank" rel="noreferrer">Post on DEV</a>
+          <a className="project-control" href={`https://medium.com/new-story`} target="_blank" rel="noreferrer">Draft on Medium</a>
+          <a className="project-control" href={`https://dev.to/new`} target="_blank" rel="noreferrer">DEV editor</a>
           <button className="project-control" type="button" onClick={() => void navigator.clipboard.writeText(url)}>Copy link</button>
         </div>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          Source of truth: this page on edwinwaweru.dev. DEV can auto-publish from repo commits; use share/copy for X, LinkedIn, Medium, and IG captions.
+        </p>
 
         <div
           className="blog-prose mt-10"
