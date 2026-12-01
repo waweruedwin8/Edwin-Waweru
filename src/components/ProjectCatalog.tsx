@@ -136,6 +136,14 @@ export function ProjectCatalog({ onClose }: { onClose: () => void }) {
       ref={dialog}
       className="project-dialog"
       aria-labelledby="project-catalog-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        close();
+      }}
       onCancel={(event) => {
         event.preventDefault();
         close();

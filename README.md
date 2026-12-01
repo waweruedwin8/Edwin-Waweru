@@ -25,7 +25,7 @@ npm run dev
 
 ## Cloudflare Workers
 
-Use Node.js 22.12 or later. `npm run build` generates the Worker, browser assets, and Wrangler configuration through the existing Lovable and Nitro build.
+Use Node.js 22.12 or later. `npm run build` generates the Worker, browser assets, and Wrangler configuration through the existing Lovable and Nitro build. Run `npm run preview` after building to serve the production bundle locally.
 
 Cloudflare Workers Builds uses the `main` branch and the `edwin-waweru` Worker. Set the build command to `npm ci`, the deploy command to `npm run deploy`, and the build variable `SKIP_DEPENDENCY_INSTALL` to `true` so npm uses the committed lockfile.
 

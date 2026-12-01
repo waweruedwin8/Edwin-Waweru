@@ -7,7 +7,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "build:dev": "vite build --mode development",
-    "preview": "vite preview",
+    "preview": "npx --yes wrangler@4.119.0 dev --ip 127.0.0.1",
     "deploy": "npm run build && npx --yes wrangler@4.119.0 deploy",
     "lint": "eslint .",
     "format": "prettier --write ."
