@@ -1,0 +1,109 @@
+:root {
+  color-scheme: dark;
+  --intro-grid: oklch(0.72 0.12 210 / 15%);
+  --intro-glow: oklch(0.46 0.11 214 / 38%);
+  --intro-horizon: oklch(0.65 0.16 36 / 19%);
+}
+
+:root[data-theme="day"] {
+  color-scheme: light;
+  --background: oklch(0.97 0.014 218);
+  --foreground: oklch(0.22 0.045 235);
+  --card: oklch(0.985 0.01 220);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.44 0.09 204);
+  --primary-foreground: oklch(0.99 0.005 220);
+  --secondary: oklch(0.91 0.024 220);
+  --secondary-foreground: oklch(0.32 0.047 232);
+  --muted: oklch(0.91 0.024 220);
+  --muted-foreground: oklch(0.42 0.042 232);
+  --accent: oklch(0.85 0.1 79);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.72 0.045 224 / 72%);
+  --input: oklch(0.79 0.04 224);
+  --ring: var(--primary);
+  --signal: var(--primary);
+  --hot: oklch(0.47 0.15 35);
+  --intro-grid: oklch(0.49 0.09 208 / 15%);
+  --intro-glow: oklch(0.75 0.11 204 / 44%);
+  --intro-horizon: oklch(0.8 0.15 65 / 21%);
+}
+
+.intro-surface {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 83% 36%, var(--intro-glow), transparent 57%),
+    radial-gradient(ellipse at 87% 96%, var(--intro-horizon), transparent 53%),
+    var(--background);
+}
+
+.intro-surface::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--intro-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--intro-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  content: "";
+  mask-image: linear-gradient(120deg, transparent 25%, #000 72%);
+  pointer-events: none;
+}
+
+.theme-control,
+.project-control {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 0 0.75rem;
+  color: var(--foreground);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.project-control {
+  min-height: 3.25rem;
+  padding-inline: 1rem;
+}
+
+.theme-control svg,
+.project-control svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--signal);
+}
+
+.theme-control:hover,
+.project-control:hover {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.theme-control:focus-visible,
+.project-control:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+:root[data-theme="day"] .vignette {
+  background: radial-gradient(
+    ellipse 120% 90% at 50% 50%,
+    transparent 56%,
+    oklch(0.62 0.06 220 / 18%) 100%
+  );
+}
+
+@media (pointer: coarse), (max-width: 40rem) {
+  .hud-panel {
+    backdrop-filter: none;
+    background: var(--card);
+  }
+}
