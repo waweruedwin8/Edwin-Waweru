@@ -131,7 +131,7 @@ export function Intro({
   const eggs = useWorld((state) => state.visitedEggs.length);
 
   return (
-    <main className="portfolio-home" id="portfolio-content">
+    <main className="portfolio-home" id="portfolio-content" tabIndex={-1}>
       <div className="portfolio-hero intro-surface">
         <div className="portfolio-width portfolio-hero-inner">
           <div className="portfolio-introduction">

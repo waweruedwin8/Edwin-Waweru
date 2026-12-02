@@ -5,6 +5,7 @@ import "./portfolio-nav.css";
 
 type PortfolioNavProps = {
   onGame?: () => void;
+  onHome?: () => void;
   onSection?: (section: "projects" | "resume" | "contact") => void;
   inGame?: boolean;
 };
@@ -30,6 +31,7 @@ function runAction(
 
 export function PortfolioNav({
   onGame,
+  onHome,
   onSection,
   inGame = false,
 }: PortfolioNavProps) {
@@ -45,6 +47,7 @@ export function PortfolioNav({
           className="portfolio-nav-brand"
           to="/"
           aria-label="Edwin Waweru home"
+          onClick={(event) => runAction(event, onHome)}
         >
           Edwin <span>Waweru</span>
         </Link>

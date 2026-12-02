@@ -76,6 +76,7 @@ function usePrefersReducedMotion() {
 }
 
 type PortfolioSection = "projects" | "resume" | "contact";
+type PortfolioDestination = PortfolioSection | "home" | "play";
 
 function District() {
   const { latestPost } = Route.useLoaderData();
@@ -85,7 +86,7 @@ function District() {
   const openZone = useWorld((state) => state.openZone);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const stage = useRef<HTMLElement>(null);
-  const returnTo = useRef<PortfolioSection | "play" | null>(null);
+  const returnTo = useRef<PortfolioDestination | null>(null);
   const exploring = phase === "exploring";
 
   function showProjects() {
@@ -109,15 +110,12 @@ function District() {
     );
   }
 
-  const returnToPortfolio = useCallback(
-    (destination: PortfolioSection | "play") => {
-      returnTo.current = destination;
-      setCatalogOpen(false);
-      useWorld.getState().leave();
-      stopAudio();
-    },
-    [],
-  );
+  const returnToPortfolio = useCallback((destination: PortfolioDestination) => {
+    returnTo.current = destination;
+    setCatalogOpen(false);
+    useWorld.getState().leave();
+    stopAudio();
+  }, []);
 
   useEffect(() => {
     if (exploring) {
@@ -127,6 +125,15 @@ function District() {
     const destinationId = returnTo.current;
     if (!destinationId) return;
     returnTo.current = null;
+    if (destinationId === "home") {
+      const { pathname, search } = window.location;
+      window.history.replaceState(window.history.state, "", pathname + search);
+      document
+        .getElementById("portfolio-content")
+        ?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0 });
+      return;
+    }
     if (
       destinationId !== "play" &&
       window.location.hash !== `#${destinationId}`
@@ -139,6 +146,15 @@ function District() {
     destination?.focus({ preventScroll: true });
     destination?.scrollIntoView({ block: "nearest" });
   }, [exploring]);
+
+  useEffect(() => {
+    return () => {
+      const world = useWorld.getState();
+      if (world.phase !== "exploring") return;
+      world.leave();
+      stopAudio();
+    };
+  }, []);
 
   useEffect(() => {
     if (!exploring) return;
@@ -189,6 +205,7 @@ function District() {
       <PortfolioNav
         inGame
         onGame={() => stage.current?.focus()}
+        onHome={() => returnToPortfolio("home")}
         onSection={returnToPortfolio}
       />
       <main
