@@ -54,6 +54,7 @@ export function PortfolioNav({
         <nav className="portfolio-nav-links" aria-label="Main navigation">
           <a
             href="/#game"
+            data-mascot-react="game"
             aria-current={inGame ? "location" : undefined}
             onClick={(event) => runAction(event, onGame)}
           >
@@ -61,6 +62,7 @@ export function PortfolioNav({
           </a>
           <a
             href="/#projects"
+            data-mascot-react="projects"
             onClick={(event) =>
               runAction(event, onSection && (() => onSection("projects")))
             }
@@ -72,6 +74,7 @@ export function PortfolioNav({
           </Link>
           <a
             href="/#resume"
+            data-mascot-react="resume"
             onClick={(event) =>
               runAction(event, onSection && (() => onSection("resume")))
             }
@@ -80,6 +83,7 @@ export function PortfolioNav({
           </a>
           <a
             href="/#contact"
+            data-mascot-react="contact"
             onClick={(event) =>
               runAction(event, onSection && (() => onSection("contact")))
             }

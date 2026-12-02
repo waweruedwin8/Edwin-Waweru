@@ -1,0 +1,530 @@
+.portfolio-mascot {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  align-self: center;
+  font-size: clamp(0.62rem, 1.35vw, 1rem);
+}
+
+.portfolio-mascot-button {
+  --mascot-blush: 0;
+  position: relative;
+  display: block;
+  width: 7.1em;
+  height: 7.1em;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.portfolio-mascot-button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.portfolio-mascot-button:is([data-blush="true"], :active, :focus-visible) {
+  --mascot-blush: 1;
+}
+
+@media (hover: hover) {
+  .portfolio-mascot-button:hover {
+    --mascot-blush: 1;
+  }
+}
+
+.mascot-avatar,
+.mascot-avatar span {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.mascot-avatar {
+  inset: 0;
+  filter: drop-shadow(0 0.45em 0.65em #08121852);
+  transition: transform 220ms ease-out;
+}
+
+.portfolio-mascot-button:hover .mascot-avatar {
+  transform: translateY(-0.16em) rotate(-5deg);
+}
+
+.mascot-headband {
+  inset: 0.17em 0.63em 2.3em;
+  border: 0.38em solid #10272e;
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 74% 74% 0 0;
+  background: transparent;
+  box-shadow:
+    inset 0 0.12em #77e1df,
+    0 -0.1em #449da5;
+}
+
+.mascot-face {
+  inset: 0.83em 0.65em 0.65em;
+  border: 0.14em solid #a55b2c;
+  border-radius: 48% 48% 47% 47% / 50% 50% 46% 46%;
+  background: radial-gradient(
+    ellipse at 37% 20%,
+    #fff0a1,
+    #ffba55 68%,
+    #ef853f
+  );
+  box-shadow:
+    inset 0 0.16em #fff4bd,
+    inset 0 -0.23em #d67337;
+}
+
+.mascot-ear {
+  top: 40%;
+  width: 0.83em;
+  height: 1.68em;
+  border: 0.11em solid #10262e;
+  border-radius: 0.44em;
+  background: linear-gradient(90deg, #1c4c57, #62d8d6 45%, #2a6974);
+  box-shadow: inset 0 0 0 0.1em #22929a;
+}
+
+.mascot-ear-left {
+  left: 0.25em;
+  transform: rotate(-10deg);
+}
+
+.mascot-ear-right {
+  right: 0.25em;
+  transform: rotate(10deg);
+}
+
+.mascot-eye {
+  top: 32%;
+  width: 21%;
+  height: 27%;
+  transform-origin: 50% 60%;
+  transition: transform 160ms ease-out;
+}
+
+.mascot-eye-left {
+  left: 22%;
+}
+
+.mascot-eye-right {
+  right: 22%;
+}
+
+.mascot-eye::before,
+.mascot-eye::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  content: "";
+}
+
+.mascot-eye::before {
+  border: 0.07em solid #d0813e;
+  background: #fff9e5;
+  box-shadow: 0 0.08em #d0813e;
+  transition: opacity 100ms ease-out;
+}
+
+.mascot-eye::after {
+  inset: 36% 1% 4%;
+  border-top: 0.17em solid #392328;
+  opacity: 0;
+  transition: opacity 100ms ease-out;
+}
+
+.mascot-pupil {
+  top: 50%;
+  left: 50%;
+  width: 49%;
+  height: 53%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fffaf0 7%,
+    #7c7780 15%,
+    #172b31 24%,
+    #16272d 72%
+  );
+  transform: translate(
+    calc(-50% + var(--gaze-x, 0) * 0.25em),
+    calc(-50% + var(--gaze-y, 0) * 0.28em)
+  );
+  transition:
+    transform 180ms ease-out,
+    opacity 90ms ease-out;
+}
+
+.mascot-love-eye {
+  position: absolute;
+  top: 4%;
+  left: 4%;
+  width: 92%;
+  height: 92%;
+  color: #ed3665;
+  fill: currentColor;
+  stroke: #a82547;
+  stroke-width: 1.65;
+  visibility: hidden;
+}
+
+.mascot-tear {
+  position: absolute;
+  top: 64%;
+  left: 50%;
+  width: 34%;
+  height: 42%;
+  border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%;
+  background: linear-gradient(180deg, #e2f6ff, #63c6f0);
+  box-shadow: 0 0 0.12em #8adcff;
+  opacity: 0;
+  transform: translate(-50%, -20%);
+}
+
+.mascot-cheek {
+  top: 59%;
+  width: 15%;
+  height: 11%;
+  border-radius: 50%;
+  background-color: color-mix(
+    in srgb,
+    #f07057,
+    #ff577b calc(var(--mascot-blush) * 100%)
+  );
+  box-shadow: 0 0 0.5em rgb(255 147 170 / calc(var(--mascot-blush) * 0.65));
+  opacity: calc(0.5 + var(--mascot-blush) * 0.5);
+  transform: scale(calc(1 + var(--mascot-blush) * 0.35));
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out,
+    background-color 180ms ease-out;
+}
+
+.mascot-cheek-left {
+  left: 15%;
+}
+
+.mascot-cheek-right {
+  right: 15%;
+}
+
+.mascot-mouth {
+  top: 62%;
+  left: 50%;
+  width: 24%;
+  height: 13%;
+  overflow: hidden;
+  border: solid #633327;
+  border-width: 0 0.12em 0.15em;
+  border-radius: 30% 30% 59% 59% / 27% 27% 90% 90%;
+  transform: translateX(-50%);
+  transition:
+    width 160ms ease-out,
+    height 160ms ease-out,
+    background 130ms ease-out;
+}
+
+.mascot-mouth::before,
+.mascot-mouth::after {
+  position: absolute;
+  content: "";
+  opacity: 0;
+  transition: opacity 130ms ease-out;
+}
+
+.mascot-mouth::before {
+  inset: 0 7% auto;
+  height: 28%;
+  border-radius: 0 0 35% 35%;
+  background: #fff5d3;
+}
+
+.mascot-mouth::after {
+  inset: auto 15% -21%;
+  height: 65%;
+  border-radius: 50%;
+  background: #ee897c;
+}
+
+.portfolio-mascot-button[data-mood="curious"] .mascot-mouth {
+  width: 31%;
+  height: 15%;
+  background: #743b2d;
+}
+
+.portfolio-mascot-button:is(
+    [data-mood="happy"],
+    [data-wink="true"],
+    [data-cheering="true"],
+    [data-love="true"]
+  )
+  .mascot-mouth {
+  width: 41%;
+  height: 23%;
+  background: #5b2a2a;
+}
+
+.portfolio-mascot-button:is(
+    [data-mood="happy"],
+    [data-wink="true"],
+    [data-cheering="true"],
+    [data-love="true"]
+  )
+  .mascot-mouth::before,
+.portfolio-mascot-button:is(
+    [data-mood="happy"],
+    [data-wink="true"],
+    [data-cheering="true"],
+    [data-love="true"]
+  )
+  .mascot-mouth::after {
+  opacity: 1;
+}
+
+.portfolio-mascot-button:is(
+    [data-mood="happy"],
+    [data-wink="true"],
+    [data-cheering="true"],
+    [data-love="true"]
+  )
+  .mascot-cheek {
+  opacity: calc(0.86 + var(--mascot-blush) * 0.14);
+}
+
+.portfolio-mascot-button[data-wink="true"] .mascot-eye-right::before,
+.portfolio-mascot-button[data-wink="true"] .mascot-eye-right .mascot-pupil {
+  opacity: 0;
+}
+
+.portfolio-mascot-button[data-wink="true"] .mascot-eye-right::after {
+  opacity: 1;
+}
+
+.portfolio-mascot-button[data-cheering="true"] .mascot-avatar {
+  animation: mascot-cheer 480ms ease-out;
+}
+
+.portfolio-mascot-button:is([data-cheering="true"], [data-love="true"])
+  .mascot-pupil,
+.portfolio-mascot-button:is([data-cheering="true"], [data-love="true"])
+  .mascot-eye::before,
+.portfolio-mascot-button:is([data-cheering="true"], [data-love="true"])
+  .mascot-eye::after {
+  visibility: hidden;
+}
+
+.portfolio-mascot-button:is([data-cheering="true"], [data-love="true"])
+  .mascot-love-eye {
+  visibility: visible;
+  animation: mascot-love-pop 420ms ease-out;
+}
+
+.portfolio-mascot-button[data-blinking="true"]:not(
+    [data-cheering="true"],
+    [data-love="true"],
+    [data-wink="true"]
+  )
+  .mascot-eye::before,
+.portfolio-mascot-button[data-blinking="true"]:not(
+    [data-cheering="true"],
+    [data-love="true"],
+    [data-wink="true"]
+  )
+  .mascot-pupil {
+  opacity: 0;
+}
+
+.portfolio-mascot-button[data-blinking="true"]:not(
+    [data-cheering="true"],
+    [data-love="true"],
+    [data-wink="true"]
+  )
+  .mascot-eye::after {
+  inset: 48% 7% 35%;
+  opacity: 1;
+}
+
+/* Teary: when the pointer heads for the tab strip or the page is being left. */
+.portfolio-mascot-button[data-teary="true"]:not(
+    [data-cheering="true"],
+    [data-love="true"]
+  )
+  .mascot-eye {
+  transform: translateY(0.05em) scaleY(0.9);
+}
+
+.portfolio-mascot-button[data-teary="true"]:not(
+    [data-cheering="true"],
+    [data-love="true"]
+  )
+  .mascot-eye::after {
+  opacity: 1;
+}
+
+.portfolio-mascot-button[data-teary="true"]:not(
+    [data-cheering="true"],
+    [data-love="true"]
+  )
+  .mascot-tear {
+  animation: mascot-tear 1.15s ease-in infinite;
+}
+
+.portfolio-mascot-button[data-teary="true"]:not(
+    [data-cheering="true"],
+    [data-love="true"]
+  )
+  .mascot-mouth {
+  width: 27%;
+  height: 8%;
+  border-width: 0.13em 0 0;
+  border-radius: 50% 50% 12% 12% / 92% 92% 14% 14%;
+  background: transparent;
+  transform: translate(-50%, 0.12em);
+}
+
+.portfolio-mascot-button[data-teary="true"]:not(
+    [data-cheering="true"],
+    [data-love="true"]
+  )
+  .mascot-mouth::before,
+.portfolio-mascot-button[data-teary="true"]:not(
+    [data-cheering="true"],
+    [data-love="true"]
+  )
+  .mascot-mouth::after {
+  opacity: 0;
+}
+
+.mascot-hearts,
+.mascot-heart {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.mascot-hearts {
+  inset: 0;
+}
+
+.mascot-heart {
+  --heart-end-x: calc(var(--heart-x) * 1em);
+  --heart-end-y: calc(var(--heart-y) * 1em);
+  top: 46%;
+  left: 40%;
+  width: 1.24em;
+  color: #ff7499;
+  filter: drop-shadow(0 0.08em 0.16em #76213577);
+  opacity: 0;
+  animation: mascot-hearts 900ms var(--heart-delay)
+    cubic-bezier(0.1, 0.52, 0.31, 1) both;
+}
+
+.mascot-heart:nth-child(3n + 1) {
+  color: #f04c7c;
+}
+
+.mascot-heart:nth-child(3n + 2) {
+  width: 0.92em;
+  color: #ffb6c4;
+}
+
+.mascot-heart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: currentColor;
+  stroke: #813349;
+  stroke-width: 1;
+}
+
+@keyframes mascot-cheer {
+  30% {
+    transform: translateY(-0.45em) rotate(-8deg) scale(1.06);
+  }
+  69% {
+    transform: translateY(0.08em) rotate(4deg);
+  }
+}
+
+@keyframes mascot-hearts {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+  21% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--heart-end-x), var(--heart-end-y))
+      rotate(var(--heart-rotation)) scale(0.83);
+  }
+}
+
+@keyframes mascot-love-pop {
+  0% {
+    transform: scale(0.84);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mascot-tear {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.55);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 200%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-avatar,
+  .mascot-avatar span,
+  .mascot-avatar span::before,
+  .mascot-avatar span::after,
+  .mascot-love-eye {
+    transition: none;
+  }
+
+  .portfolio-mascot-button:hover .mascot-avatar {
+    transform: none;
+  }
+
+  .portfolio-mascot-button[data-cheering="true"] .mascot-avatar,
+  .portfolio-mascot-button:is([data-cheering="true"], [data-love="true"])
+    .mascot-love-eye,
+  .mascot-heart {
+    animation: none;
+  }
+
+  .portfolio-mascot-button[data-teary="true"]:not(
+      [data-cheering="true"],
+      [data-love="true"]
+    )
+    .mascot-tear {
+    opacity: 1;
+    animation: none;
+    transform: translate(-50%, 60%);
+  }
+
+  .mascot-heart {
+    opacity: 1;
+    transform: translate(var(--heart-end-x), var(--heart-end-y))
+      rotate(var(--heart-rotation));
+  }
+}

@@ -15,6 +15,7 @@ import {
   Server,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { PortfolioMascot } from "@/components/PortfolioMascot";
 import { PROFILE, RESUME_PDF_URL, ZONES } from "@/world/data";
 import { PROJECT_GROUPS } from "@/world/projects";
 import { COMPLETE_EGGS, COMPLETE_ZONES } from "@/world/score";
@@ -150,9 +151,12 @@ export function Intro({
               <MapPin aria-hidden="true" />
               {PROFILE.location}
             </p>
-            <h1>
-              {PROFILE.first} <span>{PROFILE.last}</span>
-            </h1>
+            <div className="portfolio-hero-identity">
+              <h1>
+                {PROFILE.first} <span>{PROFILE.last}</span>
+              </h1>
+              <PortfolioMascot />
+            </div>
             <p className="portfolio-role">
               Backend and cloud software engineer
             </p>
@@ -162,11 +166,19 @@ export function Intro({
               developers, and renters.
             </p>
             <div className="portfolio-actions">
-              <a href="#projects" className="intro-cta">
+              <a
+                href="#projects"
+                className="intro-cta"
+                data-mascot-react="projects"
+              >
                 <FolderOpen aria-hidden="true" />
                 View projects
               </a>
-              <a href={RESUME_PDF_URL} className="project-control">
+              <a
+                href={RESUME_PDF_URL}
+                className="project-control"
+                data-mascot-react="resume"
+              >
                 <FileText aria-hidden="true" />
                 View résumé
               </a>
@@ -176,6 +188,7 @@ export function Intro({
           <a
             href="#game"
             className="portfolio-game-art"
+            data-mascot-react="game"
             onFocus={onGameIntent}
             onPointerEnter={onGameIntent}
           >
@@ -234,7 +247,12 @@ export function Intro({
             <h2 id="project-heading">Selected projects</h2>
             <p>Software for field teams, musicians, renters, and developers.</p>
           </div>
-          <button type="button" className="project-control" onClick={onExplore}>
+          <button
+            type="button"
+            className="project-control"
+            data-mascot-react="projects"
+            onClick={onExplore}
+          >
             <FolderOpen aria-hidden="true" />
             Browse all {PROJECT_COUNT} projects
           </button>
@@ -279,6 +297,7 @@ export function Intro({
           <button
             id="play-game"
             type="button"
+            data-mascot-react="game"
             onClick={onGame}
             onFocus={onGameIntent}
             onPointerEnter={onGameIntent}
@@ -337,7 +356,12 @@ export function Intro({
               teaching.
             </p>
           </div>
-          <a href={RESUME_PDF_URL} download className="project-control">
+          <a
+            href={RESUME_PDF_URL}
+            download
+            className="project-control"
+            data-mascot-react="resume"
+          >
             <FileText aria-hidden="true" />
             Download résumé PDF
           </a>
@@ -392,6 +416,7 @@ export function Intro({
                 <a
                   className="portfolio-contact-link console-panel"
                   href={link.href}
+                  data-mascot-react="contact"
                   target={link.label === "Email" ? undefined : "_blank"}
                   rel="noreferrer"
                 >
