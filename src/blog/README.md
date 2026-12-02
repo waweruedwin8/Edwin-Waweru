@@ -2,11 +2,25 @@
 
 The [published blog](https://edwinwaweru.dev/blog) is the canonical copy. Keep the Markdown source in `src/blog/posts/`.
 
-Draft in `/blog/write` and check the live reader preview. Download the `.md` file, place it in `src/blog/posts/`, and commit it with any image files. The filename `2026-12-01-my-post-title.md` publishes at `/blog/2026-12-01-my-post-title`. Keep the filename when editing an existing article so its URL remains stable.
+## Write and publish from the site
+
+1. Sign in at [`/blog/write`](https://edwinwaweru.dev/blog/write) as `owner` using your blog password.
+2. Enter the title and date, then write the article body in Markdown. The reader preview uses the same renderer as the public article.
+3. Attach PNG, JPEG, GIF, WebP, or AVIF files. The editor inserts Markdown image links and shows the images in the preview. Edit each image's alt text in the source. Each draft can hold up to five images, up to 3 MiB per file and 10 MiB combined.
+4. Select **Publish** when the new article is ready. The Worker commits the Markdown and its attachments to `main` together. The post and images appear online after Cloudflare deploys that commit.
+
+The browser keeps the draft and its local attachments on the current device. You can also download the Markdown and image files and commit them manually. The filename `2026-12-01-my-post-title.md` publishes at `/blog/2026-12-01-my-post-title`. Edit existing articles in `src/blog/posts/` and keep their filenames so their URLs remain stable.
 
 ## Owner sign-in
 
-Open [Owner sign-in](https://edwinwaweru.dev/blog/write) or use `/write`. Enter `owner` as the username. In the Cloudflare Worker, set `BLOG_OWNER_PASSWORD` under **Settings → Variables and Secrets** with type **Secret**. For local previews, set the same variable in the ignored `.dev.vars` file.
+In the production Worker `edwin-waweru`, add these encrypted entries under **Settings → Runtime variables and secrets**.
+
+| Secret | Purpose |
+| --- | --- |
+| `BLOG_OWNER_PASSWORD` | The password for the `owner` account at `/blog/write`. |
+| `BLOG_GITHUB_TOKEN` | A fine-grained GitHub token scoped to `waweruedwin8/Edwin-Waweru` with **Contents: Read and write**. |
+
+For local previews, set the owner password in the ignored `.dev.vars` file. The GitHub token is needed for in-browser publishing.
 
 ## Frontmatter
 
@@ -28,8 +42,8 @@ devtoId: 123456 # optional, only to link an existing owned DEV article
 
 ## Images and diagrams
 
-- Commit post images in `public/blog/` and reference them as `/blog/<file>.png`.
-- Export diagrams from Mermaid, Excalidraw or Figma as PNG or SVG and give each one descriptive alt text in Markdown, for example `![Request path through the API](/blog/diagram.svg)`.
+- In-browser publishing stores attachments in `public/blog/` and uses stable `/blog/` URLs in the article. Use the image filenames supplied by the editor when committing the exported files manually.
+- Existing SVG diagrams can be committed directly to `public/blog/`. Export diagrams as PNG when attaching them in the browser. Use descriptive alt text, for example `![Request path through the API](/blog/diagram.svg)`.
 - The DEV workflow resolves relative Markdown image and cover URLs against the canonical article URL.
 
 ## DEV.to auto-publish

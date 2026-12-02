@@ -12,6 +12,7 @@ import {
   MessageCircle,
   Newspaper,
   Play,
+  Server,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { PROFILE, RESUME_PDF_URL, ZONES } from "@/world/data";
@@ -28,19 +29,29 @@ const PROJECT_COUNT = Object.values(PROJECT_GROUPS).reduce(
 
 const skills = [
   {
+    label: "Frontend",
+    detail: "React, Next.js",
+    icon: Code2,
+  },
+  {
     label: "Backend",
-    detail: "Python, Django, FastAPI, Node.js",
+    detail: "Python, Django, FastAPI, Node.js, Celery",
     icon: Braces,
   },
   {
     label: "Data",
-    detail: "PostgreSQL, Redis, MongoDB, REST and GraphQL",
+    detail: "PostgreSQL, Redis, MongoDB, Amazon S3, REST and GraphQL",
     icon: Database,
   },
   {
     label: "Cloud and delivery",
-    detail: "AWS, Docker, CI/CD, Linux",
+    detail: "AWS, Docker, Kubernetes, CI/CD, Linux",
     icon: Cloud,
+  },
+  {
+    label: "Infrastructure",
+    detail: "Cloudflare, Nginx, RabbitMQ, Kafka, Prometheus, Grafana",
+    icon: Server,
   },
 ];
 

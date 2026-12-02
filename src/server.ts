@@ -212,6 +212,9 @@ export default {
           : undefined;
         if (deniedOrRedirected) {
           response = deniedOrRedirected;
+        } else if (isEditorRequest && request.method === "POST") {
+          const { publishBlogRequest } = await import("./blog/publish.server");
+          response = await publishBlogRequest(request);
         } else {
           const handler = await getServerEntry();
           response = await normalizeCatastrophicSsrResponse(
