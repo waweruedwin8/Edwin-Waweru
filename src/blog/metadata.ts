@@ -1,5 +1,31 @@
 import { imageUrl } from "./markdown";
 
+const defaultSocialImage = "https://edwinwaweru.dev/og.png";
+const defaultSocialAlt =
+  "Edwin Waweru’s interactive software engineering portfolio";
+
+export function getSocialImageMeta(coverImage?: string, coverAlt?: string) {
+  const image = coverImage
+    ? new URL(coverImage, "https://edwinwaweru.dev/blog/").href
+    : defaultSocialImage;
+  const alt = coverImage ? coverAlt || "Article cover" : defaultSocialAlt;
+
+  return [
+    { property: "og:image", content: image },
+    { property: "og:image:alt", content: alt },
+    ...(image === defaultSocialImage
+      ? [
+          { property: "og:image:type", content: "image/png" },
+          { property: "og:image:width", content: "1200" },
+          { property: "og:image:height", content: "630" },
+        ]
+      : []),
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:image", content: image },
+    { name: "twitter:image:alt", content: alt },
+  ];
+}
+
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }

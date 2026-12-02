@@ -1,17 +1,13 @@
 import {
   Compass,
-  FileText,
   FolderOpen,
-  Github,
   Headphones,
-  Linkedin,
-  Mail,
-  Newspaper,
+  LogOut,
   Radar,
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { EGGS, PROFILE, ZONES } from "@/world/data";
+import { EGGS, ZONES } from "@/world/data";
 import { useWorld } from "@/world/store";
 import {
   COMPLETE_EGGS,
@@ -23,9 +19,14 @@ import {
   levelProgress,
   scoreOf,
 } from "@/world/score";
-import { ThemeControl } from "./ThemeControl";
 
-export function Hud({ onExplore }: { onExplore: () => void }) {
+export function Hud({
+  onExplore,
+  onExit,
+}: {
+  onExplore: () => void;
+  onExit: () => void;
+}) {
   const phase = useWorld((state) => state.phase);
   const muted = useWorld((state) => state.muted);
   const toggleMute = useWorld((state) => state.toggleMute);
@@ -44,29 +45,41 @@ export function Hud({ onExplore }: { onExplore: () => void }) {
   return (
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 sm:p-5">
       <div className="flex items-start justify-between gap-3">
-        <div className="hud-panel pointer-events-auto w-full min-w-0 max-w-[21rem] p-3">
-          <div className="flex items-center justify-between gap-3">
-            <span className="panel-label flex items-center gap-1.5">
-              <Compass className="size-3.5 text-signal" /> Mission
-            </span>
-            <span className="font-mono text-[10px] text-signal">
-              LV {levelFor(xp)}
-            </span>
-          </div>
-          <p className="mt-1.5 truncate text-sm font-semibold text-foreground">
-            {currentMission(state)}
-          </p>
-          <div className="mt-2.5 h-2.5 overflow-hidden border border-border bg-background">
-            <div
-              className="h-full bg-signal transition-[width] duration-700 ease-out"
-              style={{ width: `${Math.min(100, levelProgress(xp))}%` }}
-            />
-          </div>
-          <div className="mt-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-            <span className="font-mono text-signal">
-              {xp.toLocaleString()} XP
-            </span>
-            <span>max {XP_MAX.toLocaleString()}</span>
+        <div className="flex min-w-0 flex-1 items-start gap-2">
+          <button
+            aria-keyshortcuts="Escape"
+            className="zone-button pointer-events-auto min-h-11 shrink-0"
+            onClick={onExit}
+            title="Exit game (Escape)"
+            type="button"
+          >
+            <LogOut aria-hidden="true" className="size-4" />
+            Exit
+          </button>
+          <div className="hud-panel pointer-events-auto w-full min-w-0 max-w-[21rem] p-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="panel-label flex items-center gap-1.5">
+                <Compass className="size-3.5 text-signal" /> Mission
+              </span>
+              <span className="font-mono text-[10px] text-signal">
+                LV {levelFor(xp)}
+              </span>
+            </div>
+            <p className="mt-1.5 truncate text-sm font-semibold text-foreground">
+              {currentMission(state)}
+            </p>
+            <div className="mt-2.5 h-2.5 overflow-hidden border border-border bg-background">
+              <div
+                className="h-full bg-signal transition-[width] duration-700 ease-out"
+                style={{ width: `${Math.min(100, levelProgress(xp))}%` }}
+              />
+            </div>
+            <div className="mt-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              <span className="font-mono text-signal">
+                {xp.toLocaleString()} XP
+              </span>
+              <span>max {XP_MAX.toLocaleString()}</span>
+            </div>
           </div>
         </div>
 
@@ -78,29 +91,6 @@ export function Hud({ onExplore }: { onExplore: () => void }) {
             </span>
           )}
 
-          {/* Contact links stay reachable on desktop, not just behind an open panel. */}
-          <nav
-            className="hud-panel hidden items-center gap-1 p-1 lg:flex"
-            aria-label="Contact"
-          >
-            {PROFILE.links.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target={link.href.startsWith("mailto:") ? undefined : "_blank"}
-                rel="noreferrer"
-                className="flex items-center gap-1.5 px-2 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-signal focus-visible:text-signal"
-                title={link.handle}
-              >
-                {link.label === "GitHub" && <Github className="size-3.5" />}
-                {link.label === "LinkedIn" && <Linkedin className="size-3.5" />}
-                {link.label === "Email" && <Mail className="size-3.5" />}
-                {link.label === "Resume" && <FileText className="size-3.5" />}
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
           <button
             type="button"
             onClick={onExplore}
@@ -110,10 +100,6 @@ export function Hud({ onExplore }: { onExplore: () => void }) {
           >
             <FolderOpen aria-hidden="true" />
           </button>
-          <a href="/blog" className="icon-control" aria-label="Read blog" title="Read blog">
-            <Newspaper aria-hidden="true" />
-          </a>
-          <ThemeControl />
           <button
             type="button"
             onClick={toggleMute}

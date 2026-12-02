@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { PROFILE, zoneById } from "@/world/data";
+import { zoneById } from "@/world/data";
 import { PROJECT_GROUPS } from "@/world/projects";
 import { useWorld } from "@/world/store";
 import { ProjectGroups } from "./ProjectCatalog";
@@ -85,43 +85,6 @@ export function ProjectPanel() {
           </div>
         </div>
       </article>
-    </div>
-  );
-}
-
-export function ProfileDock() {
-  const phase = useWorld((state) => state.phase);
-  if (phase !== "exploring") return null;
-  return (
-    <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 sm:hidden">
-      <div className="pointer-events-auto flex items-center gap-2 border border-border bg-card/95 px-3 py-2 backdrop-blur">
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground">
-          Edwin Waweru
-        </span>
-        <span className="text-[10px] text-muted-foreground">·</span>
-        <a
-          href={PROFILE.links[0]?.href}
-          target="_blank"
-          rel="noreferrer"
-          className="text-[10px] font-bold uppercase tracking-[0.16em] text-signal"
-        >
-          GitHub
-        </a>
-        <a
-          href={PROFILE.links[1]?.href}
-          target="_blank"
-          rel="noreferrer"
-          className="text-[10px] font-bold uppercase tracking-[0.16em] text-signal"
-        >
-          LinkedIn
-        </a>
-        <a
-          href={PROFILE.links[2]?.href}
-          className="text-[10px] font-bold uppercase tracking-[0.16em] text-signal"
-        >
-          Email
-        </a>
-      </div>
     </div>
   );
 }

@@ -21,8 +21,7 @@ const SPRINT_KEYS = new Set(["ShiftLeft", "ShiftRight"]);
 
 type Binding = readonly [number, number];
 
-export function useKeyboardControls(paused: boolean, catalogOpen: boolean) {
-  const closePanel = useWorld((state) => state.closePanel);
+export function useKeyboardControls(paused: boolean) {
   const toggleMute = useWorld((state) => state.toggleMute);
   const openZone = useWorld((state) => state.openZoneById);
 
@@ -45,13 +44,15 @@ export function useKeyboardControls(paused: boolean, catalogOpen: boolean) {
     };
 
     const isTypingTarget = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      return !!target?.closest("input,textarea,select,[contenteditable]");
+      return (
+        event.target instanceof Element &&
+        !!event.target.closest("input,textarea,select,[contenteditable]")
+      );
     };
 
     const down = (event: KeyboardEvent) => {
       if (
-        catalogOpen ||
+        paused ||
         event.metaKey ||
         event.ctrlKey ||
         event.altKey ||
@@ -60,11 +61,6 @@ export function useKeyboardControls(paused: boolean, catalogOpen: boolean) {
         return;
       if (isTypingTarget(event)) return;
 
-      if (event.key === "Escape") {
-        closePanel();
-        return;
-      }
-      if (paused) return;
       if (event.code === "KeyM" && !event.repeat) {
         toggleMute();
         return;
@@ -104,7 +100,7 @@ export function useKeyboardControls(paused: boolean, catalogOpen: boolean) {
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
     };
-  }, [catalogOpen, paused, closePanel, toggleMute, openZone]);
+  }, [paused, toggleMute, openZone]);
 }
 
 const forward = new THREE.Vector3();

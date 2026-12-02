@@ -1,3 +1,5 @@
+import { GITHUB_USERNAME } from "./data";
+
 export type Project = {
   name: string;
   description: string;
@@ -13,7 +15,7 @@ export type ProjectGroup = {
 
 const github = (name: string) => ({
   label: "GitHub",
-  href: `https://github.com/waweruedwin8/${name}`,
+  href: `https://github.com/${GITHUB_USERNAME}/${name}`,
 });
 
 const firesideRepo = (name: string) => ({
@@ -432,7 +434,7 @@ const otherRepositories = [
   "role-insight-builder",
   "Shella-Environmental-Youth-Group",
   "test",
-  "waweruedwin8",
+  GITHUB_USERNAME,
 ];
 
 const forks = [

@@ -17,6 +17,7 @@ export type WorldState = {
   startedAt: number | null;
 
   enter: () => void;
+  leave: () => void;
   pushToast: (title: string, body: string, accent: Toast["accent"]) => void;
   dismissToast: (id: number) => void;
   openZoneById: (id: string) => void;
@@ -61,6 +62,17 @@ export const useWorld = create<WorldState>()(
           "signal",
         );
       },
+
+      leave: () =>
+        set({
+          phase: "intro",
+          audioReady: false,
+          nearZone: null,
+          openZone: null,
+          lookTarget: null,
+          toasts: [],
+          startedAt: null,
+        }),
 
       pushToast: (title, body, accent) =>
         set((state) => ({

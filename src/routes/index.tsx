@@ -3,6 +3,7 @@ import {
   Component,
   Suspense,
   lazy,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -13,24 +14,42 @@ import { Hud } from "@/components/Hud";
 import { Intro } from "@/components/Intro";
 import { Joystick } from "@/components/Joystick";
 import { ProjectCatalog } from "@/components/ProjectCatalog";
-import { ProfileDock, ProjectPanel } from "@/components/ProjectPanel";
+import { PortfolioNav } from "@/components/PortfolioNav";
+import { ProjectPanel } from "@/components/ProjectPanel";
 import { Toasts } from "@/components/Toasts";
-import { PROFILE, ZONES } from "@/world/data";
-import { PROJECT_GROUPS } from "@/world/projects";
+import { getAudio, stopAudio } from "@/world/audio";
+import { PROFILE } from "@/world/data";
 import { useWorld } from "@/world/store";
 
-const Scene = lazy(() => import("@/world/Scene"));
+const loadScene = () => import("@/world/Scene");
+const Scene = lazy(loadScene);
+
+function preloadScene() {
+  void loadScene().catch(() => undefined);
+}
 
 export const Route = createFileRoute("/")({
+  loader: async () => {
+    const { getAllPosts } = await import("@/blog/posts");
+    const post = getAllPosts()[0];
+    return {
+      latestPost: post
+        ? { title: post.title, summary: post.summary, slug: post.slug }
+        : null,
+    };
+  },
   head: () => ({
     meta: [
       { title: "Edwin Waweru | Software Engineer and Interactive Portfolio" },
       {
         name: "description",
         content:
-          "Explore Edwin Waweru’s portfolio of platform engineering, adaptive music AI, database systems, and production operations through a game and project catalog.",
+          "Edwin Waweru is a backend and cloud software engineer in Nairobi. Explore his projects, résumé, technical writing, and playable music-console portfolio.",
       },
-      { property: "og:title", content: "Edwin Waweru — Enter the Signal" },
+      {
+        property: "og:title",
+        content: "Edwin Waweru | Backend and Cloud Software Engineer",
+      },
       {
         property: "og:description",
         content:
@@ -38,7 +57,6 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:url", content: "https://edwinwaweru.dev/" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://edwinwaweru.dev/" }],
   }),
@@ -57,155 +75,167 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
+type PortfolioSection = "projects" | "resume" | "contact";
+
 function District() {
+  const { latestPost } = Route.useLoaderData();
   const reducedMotion = usePrefersReducedMotion();
   const phase = useWorld((state) => state.phase);
   const theme = useWorld((state) => state.theme);
   const openZone = useWorld((state) => state.openZone);
   const [catalogOpen, setCatalogOpen] = useState(false);
-  const main = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLElement>(null);
+  const returnTo = useRef<PortfolioSection | "play" | null>(null);
   const exploring = phase === "exploring";
-  const showProjects = () => {
+
+  function showProjects() {
     if (openZone) useWorld.getState().closePanel();
     setCatalogOpen(true);
-  };
+  }
+
+  function enterGame() {
+    const world = useWorld.getState();
+    if (world.phase === "exploring") return;
+    const audio = getAudio();
+    audio.setMuted(world.muted);
+    world.enter();
+    void audio.start().then(
+      () => {
+        if (audio.isRunning && useWorld.getState().phase === "exploring") {
+          useWorld.getState().markAudioReady();
+        }
+      },
+      () => undefined,
+    );
+  }
+
+  const returnToPortfolio = useCallback(
+    (destination: PortfolioSection | "play") => {
+      returnTo.current = destination;
+      setCatalogOpen(false);
+      useWorld.getState().leave();
+      stopAudio();
+    },
+    [],
+  );
 
   useEffect(() => {
-    if (exploring) main.current?.focus({ preventScroll: true });
+    if (exploring) {
+      stage.current?.focus({ preventScroll: true });
+      return;
+    }
+    const destinationId = returnTo.current;
+    if (!destinationId) return;
+    returnTo.current = null;
+    if (
+      destinationId !== "play" &&
+      window.location.hash !== `#${destinationId}`
+    ) {
+      window.location.hash = destinationId;
+    }
+    const destination = document.getElementById(
+      destinationId === "play" ? "play-game" : destinationId,
+    );
+    destination?.focus({ preventScroll: true });
+    destination?.scrollIntoView({ block: "nearest" });
   }, [exploring]);
 
+  useEffect(() => {
+    if (!exploring) return;
+
+    function escape(event: KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.repeat ||
+        event.defaultPrevented ||
+        catalogOpen
+      )
+        return;
+      const world = useWorld.getState();
+      if (world.phase !== "exploring") return;
+      event.preventDefault();
+      if (world.openZone) {
+        world.closePanel();
+        return;
+      }
+      returnToPortfolio("play");
+    }
+
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [catalogOpen, exploring, returnToPortfolio]);
+
+  const catalog = catalogOpen ? (
+    <ProjectCatalog onClose={() => setCatalogOpen(false)} />
+  ) : null;
+
+  if (!exploring) {
+    return (
+      <>
+        <PortfolioNav />
+        <Intro
+          onExplore={showProjects}
+          onGame={enterGame}
+          onGameIntent={preloadScene}
+          latestPost={latestPost}
+        />
+        {catalog}
+      </>
+    );
+  }
+
   return (
-    <main
-      className="relative h-[100dvh] w-full overflow-hidden bg-background text-foreground outline-none"
-      ref={main}
-      tabIndex={-1}
-    >
-      {!exploring ? (
-        <Intro onExplore={showProjects} />
-      ) : (
-        <>
-          <SceneBoundary>
-            <Suspense
-              fallback={<SceneStatus>Loading the district…</SceneStatus>}
-            >
-              <Scene
-                reducedMotion={reducedMotion}
-                theme={theme}
-                paused={catalogOpen || Boolean(openZone)}
-                catalogOpen={catalogOpen}
-                fallback={
-                  <SceneStatus>
-                    3D is unavailable. Choose a district or explore projects.
-                  </SceneStatus>
-                }
-              />
-            </Suspense>
-          </SceneBoundary>
+    <div className="portfolio-game-shell">
+      <PortfolioNav
+        inGame
+        onGame={() => stage.current?.focus()}
+        onSection={returnToPortfolio}
+      />
+      <main
+        id="game"
+        className="portfolio-game-stage relative w-full overflow-hidden bg-background text-foreground outline-none"
+        ref={stage}
+        tabIndex={-1}
+      >
+        <h1 className="sr-only">
+          {PROFILE.first} {PROFILE.last} — Enter the signal
+        </h1>
+        <SceneBoundary>
+          <Suspense fallback={<SceneStatus>Loading the district…</SceneStatus>}>
+            <Scene
+              reducedMotion={reducedMotion}
+              theme={theme}
+              paused={catalogOpen || Boolean(openZone)}
+              fallback={
+                <SceneStatus>
+                  3D is unavailable. Choose a district or explore projects.
+                </SceneStatus>
+              }
+              loading={<SceneStatus>Loading the district…</SceneStatus>}
+            />
+          </Suspense>
+        </SceneBoundary>
+        <div
+          className="pointer-events-none absolute inset-0 vignette"
+          aria-hidden="true"
+        />
+        {theme === "night" && !reducedMotion && (
           <div
-            className="pointer-events-none absolute inset-0 vignette"
+            className="pointer-events-none absolute inset-0 scanlines"
             aria-hidden="true"
           />
-          {theme === "night" && !reducedMotion && (
-            <div
-              className="pointer-events-none absolute inset-0 scanlines"
-              aria-hidden="true"
-            />
-          )}
-          <Hud onExplore={showProjects} />
-          <Joystick paused={catalogOpen} />
-          <Toasts />
-          <ProfileDock />
-        </>
-      )}
-      <ProjectPanel />
-      {catalogOpen && <ProjectCatalog onClose={() => setCatalogOpen(false)} />}
-      <AudioBridge />
-
-      {exploring && (
-        <h1 className="sr-only">
-          {PROFILE.first} {PROFILE.last} — {PROFILE.role}, {PROFILE.location}
-        </h1>
-      )}
-
-      {/* The 3D panel is client-only, so mirror the content for crawlers and screen readers. */}
-      <div className="sr-only">
-        <h2>Districts</h2>
-        <ol>
-          {ZONES.map((zone) => (
-            <li key={zone.id}>
-              <h3>
-                {zone.number}. {zone.name} — {zone.discipline}
-              </h3>
-              <p>
-                <strong>{zone.hero}</strong> — {zone.heroKind}. {zone.summary}
-              </p>
-              <p>{zone.detail}</p>
-              <p>Stack: {zone.tech.join(", ")}.</p>
-              {PROJECT_GROUPS[zone.id].map((group) => (
-                <section key={group.title}>
-                  <h4>{group.title}</h4>
-                  {group.description && <p>{group.description}</p>}
-                  <ul>
-                    {group.projects.map((project) => (
-                      <li key={project.name}>
-                        <strong>{project.name}.</strong> {project.description}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </li>
-          ))}
-        </ol>
-
-        <h2>Certifications</h2>
-        <ul>
-          {PROFILE.certifications.map((cert) => (
-            <li key={cert}>{cert}</li>
-          ))}
-        </ul>
-      </div>
-
-      <noscript>
-        <div className="absolute inset-0 z-40 grid place-items-center bg-background p-8 text-center">
-          <div className="max-w-lg">
-            <h2 className="font-display text-5xl text-foreground">
-              Edwin Waweru
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground">{PROFILE.bio}</p>
-            <ul className="mt-5 space-y-1 text-left text-sm text-secondary-foreground">
-              <li>
-                <a
-                  className="text-signal underline"
-                  href={PROFILE.links[0]?.href}
-                >
-                  GitHub
-                </a>{" "}
-                · source repositories
-              </li>
-              <li>
-                <a
-                  className="text-signal underline"
-                  href={PROFILE.links[1]?.href}
-                >
-                  LinkedIn
-                </a>{" "}
-                · platform engineering
-              </li>
-              <li>
-                <a
-                  className="text-signal underline"
-                  href={PROFILE.links[2]?.href}
-                >
-                  Email
-                </a>{" "}
-                · {PROFILE.status}
-              </li>
-            </ul>
-          </div>
-        </div>
-      </noscript>
-    </main>
+        )}
+        <Hud
+          onExplore={showProjects}
+          onExit={() => returnToPortfolio("play")}
+        />
+        <Joystick paused={catalogOpen} />
+        <Toasts />
+        <ProjectPanel />
+        {catalog}
+        <AudioBridge />
+      </main>
+    </div>
   );
 }
 

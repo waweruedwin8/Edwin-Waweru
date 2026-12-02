@@ -51,6 +51,7 @@ export class SignalAudio {
     const ctx = new Ctor();
     this.ctx = ctx;
     if (ctx.state === "suspended") await ctx.resume();
+    if (this.ctx !== ctx) return;
 
     const master = ctx.createGain();
     master.gain.value = 0;
@@ -400,3 +401,9 @@ export const getAudio = () => {
   singleton ??= new SignalAudio();
   return singleton;
 };
+
+export function stopAudio() {
+  const audio = singleton;
+  singleton = null;
+  audio?.dispose();
+}

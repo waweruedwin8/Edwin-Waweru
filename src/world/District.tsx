@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { buildCity } from "./city";
@@ -30,9 +30,11 @@ const BOX_PROPS = new Set(["vent", "crate", "barrier", "ac"]);
 
 export function District({
   detail,
+  loadSigns,
   reducedMotion,
 }: {
   detail: "compact" | "full";
+  loadSigns: boolean;
   reducedMotion: boolean;
 }) {
   const city = useMemo(() => buildCity(20260929), []);
@@ -182,7 +184,7 @@ export function District({
     }
   }, [bodies, windows]);
 
-  // Window flicker + sign flicker
+  // Window flicker
   const winMat = useRef<THREE.MeshBasicMaterial>(null);
   useFrame(({ clock }) => {
     if (reducedMotion || !winMat.current) return;
@@ -204,6 +206,9 @@ export function District({
 
   useLayoutEffect(() => {
     const box = boxRef.current;
+    const steel = new THREE.Color(PALETTE.steel);
+    const charcoal = new THREE.Color(PALETTE.charcoalLit);
+    const propColor = new THREE.Color();
     if (box) {
       propBoxes.forEach((p, i) => {
         tmp.position.set(
@@ -216,19 +221,14 @@ export function District({
         tmp.scale.set(p.scale, h, p.scale);
         tmp.updateMatrix();
         box.setMatrixAt(i, tmp.matrix);
-        box.setColorAt(
-          i,
-          new THREE.Color(PALETTE.steel).lerp(
-            new THREE.Color(PALETTE.charcoalLit),
-            (i % 5) / 5,
-          ),
-        );
+        box.setColorAt(i, propColor.copy(steel).lerp(charcoal, (i % 5) / 5));
       });
       box.instanceMatrix.needsUpdate = true;
       if (box.instanceColor) box.instanceColor.needsUpdate = true;
     }
     const round = roundRef.current;
     if (round) {
+      const roundColor = steel.clone().multiplyScalar(0.85);
       propRounds.forEach((p, i) => {
         const tank = p.kind === "tank";
         tmp.position.set(p.position[0], tank ? 1.5 : 2.6, p.position[2]);
@@ -240,10 +240,7 @@ export function District({
         );
         tmp.updateMatrix();
         round.setMatrixAt(i, tmp.matrix);
-        round.setColorAt(
-          i,
-          new THREE.Color(PALETTE.steel).multiplyScalar(0.85),
-        );
+        round.setColorAt(i, roundColor);
       });
       round.instanceMatrix.needsUpdate = true;
       if (round.instanceColor) round.instanceColor.needsUpdate = true;
@@ -294,15 +291,31 @@ export function District({
         <meshStandardMaterial roughness={0.7} metalness={0.5} flatShading />
       </instancedMesh>
 
-      <Signage signs={signs} />
+      <Signage signs={signs} load={loadSigns} />
     </group>
   );
 }
 
-function Signage({ signs }: { signs: ReturnType<typeof buildCity>["signs"] }) {
+function Signage({
+  signs,
+  load,
+}: {
+  signs: ReturnType<typeof buildCity>["signs"];
+  load: boolean;
+}) {
+  const [visibleCount, setVisibleCount] = useState(0);
+
+  useEffect(() => {
+    if (!load || visibleCount >= signs.length) return;
+    const frame = window.requestAnimationFrame(() => {
+      setVisibleCount(Math.min(visibleCount + 6, signs.length));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [load, signs.length, visibleCount]);
+
   return (
     <group>
-      {signs.map((sign) => (
+      {signs.slice(0, visibleCount).map((sign) => (
         <group key={sign.key} position={sign.position} rotation={sign.rotation}>
           <WorldLabel
             color={sign.color}

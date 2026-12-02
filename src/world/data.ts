@@ -2,6 +2,11 @@ import type { ProjectDistrictId } from "./projects";
 
 export type Accent = "signal" | "hot";
 
+export const GITHUB_USERNAME = "waweruedwin8";
+export const GITHUB_PROFILE_URL = `https://github.com/${GITHUB_USERNAME}`;
+export const RESUME_PDF_URL = "/EDWIN_WAWERU_Resume.pdf";
+const publicHandle = "edwinwaweru";
+
 export type Zone = {
   id: ProjectDistrictId;
   number: string;
@@ -24,29 +29,34 @@ export const PROFILE = {
   last: "Waweru",
   role: "Software Engineer · Backend, Cloud and AI",
   location: "Nairobi, Kenya",
-  handle: "waweruedwin8",
+  handle: GITHUB_USERNAME,
   tagline: "Backend systems, field operations, and tools for making music.",
-  bio: "I build backend and cloud software in Nairobi. At Fireside Group I contribute to dispatch, reporting, billing, fleet, and field operations systems across FDS, ISP, OSP, and Call IT workflows. My independent work spans adaptive music tools, a Python RDBMS, and scout-verified rentals.",
+  bio: "I’m a software engineer in Nairobi and an AWS Certified Cloud Practitioner. My work spans REST APIs, SQL and NoSQL data, cloud infrastructure, and technical support. I use Python, JavaScript, and AWS to build services that teams can run and maintain.",
   links: [
-    {
-      label: "GitHub",
-      handle: "github.com/waweruedwin8",
-      href: "https://github.com/waweruedwin8",
-    },
-    {
-      label: "LinkedIn",
-      handle: "in/edwinwaweru",
-      href: "https://www.linkedin.com/in/edwinwaweru/",
-    },
     {
       label: "Email",
       handle: "waweruedwin8@gmail.com",
       href: "mailto:waweruedwin8@gmail.com",
     },
     {
-      label: "Resume",
-      handle: "Download PDF",
-      href: "/EDWIN_WAWERU_Resume.pdf",
+      label: "GitHub",
+      handle: `@${GITHUB_USERNAME}`,
+      href: GITHUB_PROFILE_URL,
+    },
+    {
+      label: "LinkedIn",
+      handle: `@${publicHandle}`,
+      href: `https://www.linkedin.com/in/${publicHandle}/`,
+    },
+    {
+      label: "WhatsApp",
+      handle: `@${publicHandle}`,
+      href: `https://wa.me/${publicHandle}`,
+    },
+    {
+      label: "DEV",
+      handle: `@${publicHandle}`,
+      href: `https://dev.to/${publicHandle}`,
     },
   ],
   certifications: [

@@ -1,4 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { Copy, Download } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { PostBody, PostHeading } from "@/blog/Article";
 import { splitFrontmatter } from "@/blog/frontmatter.mjs";
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/blog/write")({
   component: BlogWritePage,
 });
 
+const editorViews = ["Source", "Preview", "Both"] as const;
 const DRAFT_KEY = "edwin-waweru-blog-draft-v1";
 const IMAGE_TYPES =
   "image/png,image/jpeg,image/gif,image/webp,image/avif,image/svg+xml";
@@ -109,6 +111,7 @@ function fileUrl(name: string) {
 
 function BlogWritePage() {
   const [source, setSource] = useState(starter);
+  const [view, setView] = useState<(typeof editorViews)[number]>("Both");
   const [status, setStatus] = useState("");
   const [storageAvailable, setStorageAvailable] = useState(true);
   const imageObjects = useRef(new Map<string, string>());
@@ -175,121 +178,132 @@ function BlogWritePage() {
   }
 
   return (
-    <main
-      className="min-h-[100dvh] bg-background px-5 py-10 text-foreground sm:px-10"
-      data-owner-studio=""
-    >
-      <div className="mx-auto max-w-7xl">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <main className="blog-page" data-owner-studio="">
+      <div className="blog-shell blog-studio">
+        <Link className="blog-inline-link" to="/blog">
+          All articles
+        </Link>
+        <header className="blog-studio-heading">
           <div>
-            <Link
-              to="/blog"
-              className="text-sm font-semibold text-signal hover:underline"
-            >
-              ← Back to blog
-            </Link>
-            <h1 className="mt-6 font-display text-6xl leading-none sm:text-7xl">
-              Write in Markdown
-            </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Edit the source and see how the post will look to readers.
-              Download the Markdown file when you’re ready to commit it.
-            </p>
+            <h1>Write in Markdown</h1>
+            <p>Preview your article and export the source file for GitHub.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="blog-actions">
             <button
+              className="blog-button"
               type="button"
-              className="project-control"
               onClick={() => void copyMarkdown()}
             >
-              Copy Markdown
+              <Copy aria-hidden="true" /> Copy Markdown
             </button>
             <button
-              type="button"
-              className="project-control disabled:cursor-not-allowed disabled:opacity-50"
+              className="blog-button blog-button-primary"
               disabled={!parsed.exportable}
+              type="button"
               onClick={download}
             >
-              Download Markdown
+              <Download aria-hidden="true" /> Download Markdown
             </button>
           </div>
+        </header>
+
+        <div className="blog-studio-toolbar">
+          <div
+            className="blog-studio-modes"
+            aria-label="Editor view"
+            role="group"
+          >
+            {editorViews.map((mode) => (
+              <button
+                aria-pressed={mode === view}
+                key={mode}
+                type="button"
+                onClick={() => setView(mode)}
+              >
+                {mode}
+              </button>
+            ))}
+          </div>
+          <p role="status">
+            {status ||
+              (storageAvailable
+                ? "Draft saves in this browser."
+                : "Browser storage is unavailable. Download or copy your draft to keep it.")}
+          </p>
         </div>
-
-        <p role="status" className="mt-4 text-sm text-muted-foreground">
-          {status ||
-            (storageAvailable
-              ? "Draft saves in this browser."
-              : "Browser storage is unavailable. Download or copy your draft to keep it.")}
-        </p>
-
         {parsed.error && (
-          <p className="mt-4 border border-hot/50 bg-hot/10 px-3 py-2 text-sm text-hot">
+          <p className="blog-studio-warning">
             YAML frontmatter could not be read. {parsed.error}
           </p>
         )}
         {!parsed.error && !parsed.exportable && (
-          <p className="mt-4 text-sm text-hot">
+          <p className="blog-studio-warning">
             Add a title and a valid YYYY-MM-DD date to download.
           </p>
         )}
 
-        <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <div className="blog-studio-workspace" data-view={view.toLowerCase()}>
           <section
-            className="console-panel min-w-0 p-4 sm:p-5"
             aria-labelledby="markdown-source"
+            className="blog-studio-pane"
+            hidden={view === "Preview"}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="panel-label" id="markdown-source">
-                Markdown source
-              </h2>
-              <span className="break-all text-xs text-muted-foreground">
-                {parsed.filename}
-              </span>
-            </div>
+            <header className="blog-studio-pane-heading">
+              <h2 id="markdown-source">Markdown source</h2>
+              <code>{parsed.filename}</code>
+            </header>
             <textarea
               aria-labelledby="markdown-source"
-              className="mt-4 min-h-[60dvh] w-full resize-y border border-border bg-background p-4 font-mono text-sm leading-relaxed text-foreground outline-none focus:border-signal"
               onChange={(event) => updateDraft(event.target.value)}
               spellCheck={false}
               value={source}
             />
-            <label className="mt-4 block text-sm font-semibold">
-              Preview images from your device
+            <div className="blog-studio-images">
+              <label htmlFor="article-image-input">
+                Preview images from your device
+              </label>
               <input
                 accept={IMAGE_TYPES}
-                className="mt-2 block max-w-full text-sm text-muted-foreground"
+                id="article-image-input"
                 multiple
                 onChange={(event) => addImages(event.target.files)}
                 type="file"
+                aria-describedby="article-image-instructions"
               />
-            </label>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              Images stay on this device. Add the same files to{" "}
-              <code>public/blog/</code> for publication.
-            </p>
-            {images.size > 0 && (
-              <ul
-                className="mt-2 space-y-1 text-xs text-signal"
-                aria-label="Markdown for local images"
-              >
-                {[...images.keys()].map((path) => (
-                  <li className="break-all" key={path}>
-                    <code>{`![Image description](${path})`}</code>
-                  </li>
-                ))}
-              </ul>
-            )}
+              <p id="article-image-instructions">
+                The preview uses local files. Commit the images to{" "}
+                <code>public/blog/</code> with your article.
+              </p>
+              {images.size > 0 && (
+                <ul
+                  className="blog-studio-image-paths"
+                  aria-label="Markdown for local images"
+                >
+                  {[...images.keys()].map((path) => (
+                    <li key={path}>
+                      <code>{`![Image description](${path})`}</code>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </section>
 
           <section
-            className="console-panel min-w-0 p-4 sm:p-5"
             aria-labelledby="reader-preview"
+            className="blog-studio-pane"
+            hidden={view === "Source"}
           >
-            <h2 className="panel-label" id="reader-preview">
-              Reader preview
-            </h2>
+            <header className="blog-studio-pane-heading">
+              <h2 id="reader-preview">Reader preview</h2>
+              {parsed.post && (
+                <span>
+                  {parsed.post.draft ? "Draft" : "Public when committed"}
+                </span>
+              )}
+            </header>
             {parsed.post ? (
-              <article className="mt-4 border border-border bg-background p-5 sm:p-6">
+              <article className="blog-studio-preview">
                 <PostHeading
                   coverSource={
                     images.get(parsed.post.coverImage) ?? parsed.post.coverImage
@@ -300,35 +314,29 @@ function BlogWritePage() {
                 <PostBody images={images} markdown={previewBody} />
               </article>
             ) : (
-              <p className="mt-4 text-sm text-muted-foreground">
+              <p className="blog-studio-preview">
                 Fix the frontmatter to restore the preview.
               </p>
             )}
           </section>
         </div>
 
-        <section className="console-panel mt-4 p-5">
-          <h2 className="panel-label">Publish a post</h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-secondary-foreground">
+        <details className="blog-publish-guide">
+          <summary>Publishing steps</summary>
+          <ol>
             <li>
               Set <code>draft: false</code> when the post is ready.
             </li>
             <li>
-              Commit{" "}
-              <code className="break-all">
-                src/blog/posts/{parsed.filename}
-              </code>{" "}
-              and any images in <code>public/blog/</code> to GitHub.
+              Commit <code>src/blog/posts/{parsed.filename}</code> and any
+              images in <code>public/blog/</code> to GitHub.
             </li>
             <li>
-              Open the finished post on{" "}
-              <Link className="text-signal underline" to="/blog">
-                the blog
-              </Link>{" "}
-              after deployment.
+              Open the article on <Link to="/blog">the blog</Link> after
+              deployment.
             </li>
           </ol>
-        </section>
+        </details>
       </div>
     </main>
   );

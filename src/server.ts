@@ -16,10 +16,21 @@ type ServerEntry = {
 let serverEntryPromise: Promise<ServerEntry> | undefined;
 
 const editorPath = "/blog/write";
-const privateEditorHeaders = {
-  "Cache-Control": "private, no-store",
-  "X-Robots-Tag": "noindex, nofollow",
-};
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  // TanStack's streamed hydration and the pre-paint theme bootstrap use inline scripts.
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "script-src-attr 'none'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+  "worker-src 'self' blob:",
+  "media-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+].join("; ");
 
 function isEditorPath(pathname: string): boolean {
   let decodedPath: string;
@@ -54,10 +65,87 @@ function hasOwnerCredentials(request: Request, password: string): boolean {
   return timingSafeEqual(supplied, expected);
 }
 
-function withPrivateEditorHeaders(response: Response): Response {
+function editorAccessResponse(
+  request: Request,
+  url: URL,
+): Response | undefined {
+  const password = process.env["BLOG_OWNER_PASSWORD"];
+  if (!password) return new Response("Not found.", { status: 404 });
+  if (!hasOwnerCredentials(request, password)) {
+    return new Response(null, {
+      status: 401,
+      headers: {
+        "WWW-Authenticate": 'Basic realm="Portfolio editor", charset="UTF-8"',
+      },
+    });
+  }
+  if (url.pathname !== editorPath) {
+    return new Response(null, {
+      status: 307,
+      headers: { Location: `${editorPath}${url.search}` },
+    });
+  }
+  return undefined;
+}
+
+function isPortfolioHost(hostname: string) {
+  return hostname === "edwinwaweru.dev" || hostname === "www.edwinwaweru.dev";
+}
+
+function isCacheableDocument(request: Request, url: URL, response: Response) {
+  return (
+    !import.meta.env.DEV &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    !url.search &&
+    (url.pathname === "/" || /^\/blog(?:\/[^/]+)?\/?$/.test(url.pathname)) &&
+    response.status === 200 &&
+    response.headers.get("Content-Type")?.startsWith("text/html") &&
+    !response.headers.has("Cache-Control") &&
+    !response.headers.has("Set-Cookie") &&
+    !request.headers.has("Authorization") &&
+    !request.headers.has("Cookie")
+  );
+}
+
+function finalizeResponse(
+  request: Request,
+  url: URL,
+  response: Response,
+  isEditorRequest: boolean,
+): Response {
   const headers = new Headers(response.headers);
-  for (const [name, value] of Object.entries(privateEditorHeaders))
-    headers.set(name, value);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Permissions-Policy", "camera=(), geolocation=(), microphone=()");
+  if (!import.meta.env.DEV) {
+    const framePolicy = isPortfolioHost(url.hostname)
+      ? "; frame-ancestors 'none'"
+      : "";
+    headers.set(
+      "Content-Security-Policy",
+      `${contentSecurityPolicy}${framePolicy}`,
+    );
+  }
+  if (isPortfolioHost(url.hostname) && url.protocol === "https:") {
+    headers.set("Strict-Transport-Security", "max-age=31536000");
+  }
+
+  headers.delete("CDN-Cache-Control");
+  headers.delete("Cloudflare-CDN-Cache-Control");
+  if (isEditorRequest) {
+    headers.set("Cache-Control", "private, no-store");
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+  } else if (isCacheableDocument(request, url, response)) {
+    headers.set("Cache-Control", "public, max-age=0, s-maxage=3600");
+    headers.set(
+      "Cloudflare-CDN-Cache-Control",
+      "public, max-age=3600, stale-while-revalidate=86400",
+    );
+    headers.append("Vary", "Authorization, Cookie");
+  } else {
+    headers.set("Cache-Control", "no-store");
+  }
+
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -109,52 +197,36 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    const { pathname, search } = new URL(request.url);
-    const isEditorRequest = isEditorPath(pathname);
+    const url = new URL(request.url);
+    const isEditorRequest = isEditorPath(url.pathname);
+    let response: Response;
+
     try {
-      if (isEditorRequest) {
-        const password = process.env["BLOG_OWNER_PASSWORD"];
-        if (!password) {
-          return new Response("Editor unavailable.", {
-            status: 503,
-            headers: privateEditorHeaders,
-          });
-        }
-        if (!hasOwnerCredentials(request, password)) {
-          return new Response(null, {
-            status: 401,
-            headers: {
-              ...privateEditorHeaders,
-              "WWW-Authenticate":
-                'Basic realm="Portfolio editor", charset="UTF-8"',
-            },
-          });
-        }
-        if (pathname !== editorPath) {
-          return new Response(null, {
-            status: 307,
-            headers: {
-              ...privateEditorHeaders,
-              Location: `${editorPath}${search}`,
-            },
-          });
+      if (isPortfolioHost(url.hostname) && url.protocol === "http:") {
+        const secureUrl = new URL(url.href);
+        secureUrl.protocol = "https:";
+        response = Response.redirect(secureUrl, 308);
+      } else {
+        const deniedOrRedirected = isEditorRequest
+          ? editorAccessResponse(request, url)
+          : undefined;
+        if (deniedOrRedirected) {
+          response = deniedOrRedirected;
+        } else {
+          const handler = await getServerEntry();
+          response = await normalizeCatastrophicSsrResponse(
+            await handler.fetch(request, env, ctx),
+          );
         }
       }
-
-      const handler = await getServerEntry();
-      const response = await normalizeCatastrophicSsrResponse(
-        await handler.fetch(request, env, ctx),
-      );
-      return isEditorRequest ? withPrivateEditorHeaders(response) : response;
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
+      response = new Response(renderErrorPage(), {
         status: 500,
-        headers: {
-          "content-type": "text/html; charset=utf-8",
-          ...(isEditorRequest && privateEditorHeaders),
-        },
+        headers: { "content-type": "text/html; charset=utf-8" },
       });
     }
+
+    return finalizeResponse(request, url, response, isEditorRequest);
   },
 };

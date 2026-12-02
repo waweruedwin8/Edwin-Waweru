@@ -4,12 +4,15 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { getSocialImageMeta } from "../blog/metadata";
+import { PortfolioNav } from "../components/PortfolioNav";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { WORLD_STORAGE_KEY, useWorld } from "../world/store";
 
@@ -83,7 +86,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
-    head: () => ({
+    head: ({ matches }) => ({
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -94,7 +97,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         },
         { name: "author", content: "Edwin Waweru" },
         { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
+        ...(matches.some((match) => String(match.routeId) === "/blog/$slug")
+          ? []
+          : getSocialImageMeta()),
       ],
       links: [
         {
@@ -137,6 +142,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const showBlogNavigation = useRouterState({
+    select: ({ location }) =>
+      location.pathname === "/blog" || location.pathname.startsWith("/blog/"),
+  });
 
   useEffect(() => {
     void useWorld.persist?.rehydrate();
@@ -149,6 +158,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      {showBlogNavigation && <PortfolioNav />}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>

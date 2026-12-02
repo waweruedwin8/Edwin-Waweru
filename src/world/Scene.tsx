@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { Canvas } from "@react-three/fiber";
+import { useEffect, useState, type ReactNode } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
 import { Atmosphere, Rain } from "./Atmosphere";
 import { Collectibles } from "./Collectibles";
 import { District } from "./District";
@@ -15,14 +15,14 @@ const SKIES = {
 };
 
 export default function Scene({
-  catalogOpen,
   fallback,
+  loading,
   paused,
   reducedMotion,
   theme,
 }: {
-  catalogOpen: boolean;
   fallback: ReactNode;
+  loading: ReactNode;
   paused: boolean;
   reducedMotion: boolean;
   theme: Theme;
@@ -30,7 +30,8 @@ export default function Scene({
   const [compact] = useState(
     () => window.matchMedia("(pointer: coarse), (max-width: 640px)").matches,
   );
-  useKeyboardControls(paused, catalogOpen);
+  const [ready, setReady] = useState(false);
+  useKeyboardControls(paused || !ready);
 
   const sky = SKIES[theme];
 
@@ -44,7 +45,7 @@ export default function Scene({
           alpha: false,
         }}
         camera={{ position: [0, 4.6, 34], fov: 58, near: 0.35, far: 380 }}
-        frameloop={paused ? "demand" : "always"}
+        frameloop={ready ? (paused ? "demand" : "always") : "never"}
         fallback={fallback}
       >
         <color attach="background" args={[sky.sky]} />
@@ -57,12 +58,44 @@ export default function Scene({
         <District
           detail={compact ? "compact" : "full"}
           reducedMotion={reducedMotion}
+          loadSigns={ready && !paused}
         />
         <Rig paused={paused} reducedMotion={reducedMotion} />
         <ZoneBeacons reducedMotion={reducedMotion} />
         <Collectibles reducedMotion={reducedMotion} />
         <Drone reducedMotion={reducedMotion} />
+        {!ready && <PrepareScene onReady={setReady} />}
       </Canvas>
+      {!ready && loading}
     </div>
   );
+}
+
+function PrepareScene({ onReady }: { onReady: (ready: boolean) => void }) {
+  const camera = useThree((state) => state.camera);
+  const renderer = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+
+  useEffect(() => {
+    let active = true;
+    let task: number | undefined;
+    const frame = window.requestAnimationFrame(() => {
+      // Give the loading status a chance to paint before queuing GPU work.
+      task = window.setTimeout(async () => {
+        try {
+          await renderer.compileAsync(scene, camera);
+        } catch {
+          // The renderer can still compile on its first draw.
+        }
+        if (active) onReady(true);
+      }, 0);
+    });
+    return () => {
+      active = false;
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(task);
+    };
+  }, [camera, onReady, renderer, scene]);
+
+  return null;
 }

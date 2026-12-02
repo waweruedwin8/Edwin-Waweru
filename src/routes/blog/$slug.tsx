@@ -1,8 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { Link2 } from "lucide-react";
 import { useState } from "react";
 import { PostBody, PostHeading } from "@/blog/Article";
-import { getPostBySlug } from "@/blog/posts";
 import { postUrl } from "@/blog/markdown";
+import { getSocialImageMeta } from "@/blog/metadata";
+import { getPostBySlug } from "@/blog/posts";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
@@ -22,20 +24,12 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:description", content: post.summary },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
-        { name: "blog-revision", content: post.revision },
-        {
-          name: "twitter:card",
-          content: post.coverImage ? "summary_large_image" : "summary",
-        },
-        ...(post.coverImage
-          ? [
-              {
-                property: "og:image",
-                content: new URL(post.coverImage, url).href,
-              },
-              { property: "og:image:alt", content: post.coverAlt },
-            ]
+        { property: "article:published_time", content: post.date },
+        ...(post.updated
+          ? [{ property: "article:modified_time", content: post.updated }]
           : []),
+        { name: "blog-revision", content: post.revision },
+        ...getSocialImageMeta(post.coverImage, post.coverAlt),
       ],
       links: [{ rel: "canonical", href: url }],
     };
@@ -53,73 +47,68 @@ function BlogPostPage() {
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(url);
-      setCopyStatus("Link copied");
+      setCopyStatus("Link copied.");
     } catch {
       setCopyStatus(url);
     }
   }
 
   return (
-    <main className="min-h-[100dvh] bg-background px-5 py-10 text-foreground sm:px-10">
-      <article className="mx-auto max-w-3xl">
-        <Link
-          to="/blog"
-          className="text-sm font-semibold text-signal hover:underline"
-        >
-          ← Back to blog
+    <main className="blog-page">
+      <article className="blog-shell blog-reading">
+        <Link className="blog-inline-link" to="/blog">
+          All articles
         </Link>
-        <div className="mt-8">
-          <PostHeading post={post} />
-        </div>
-        <PostBody markdown={post.body} />
+        <PostHeading post={post} publicArticle />
+        <PostBody markdown={post.body} showContents />
 
-        <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold uppercase tracking-[0.14em]">
-          <a
-            className="project-control"
-            href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Share on X
-          </a>
-          <a
-            className="project-control"
-            href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Share on LinkedIn
-          </a>
-          <a
-            className="project-control"
-            href={`https://medium.com/new-story`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Draft on Medium
-          </a>
-          <a
-            className="project-control"
-            href={`https://dev.to/new`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            DEV editor
-          </a>
-          <button
-            className="project-control"
-            type="button"
-            onClick={() => void copyLink()}
-          >
-            Copy link
-          </button>
-        </div>
-        <p
-          role="status"
-          className="mt-3 break-all text-sm text-muted-foreground"
-        >
-          {copyStatus}
-        </p>
+        <footer className="blog-share">
+          <h2>Share this article</h2>
+          <div className="blog-actions">
+            <button
+              className="blog-button"
+              type="button"
+              onClick={() => void copyLink()}
+            >
+              <Link2 aria-hidden="true" /> Copy link
+            </button>
+            <a
+              className="blog-button"
+              href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Share on X
+            </a>
+            <a
+              className="blog-button"
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Share on LinkedIn
+            </a>
+            <a
+              className="blog-inline-link"
+              href="https://medium.com/new-story"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Draft on Medium
+            </a>
+            <a
+              className="blog-inline-link"
+              href="https://dev.to/new"
+              target="_blank"
+              rel="noreferrer"
+            >
+              DEV editor
+            </a>
+          </div>
+          <p className="blog-copy-status" role="status">
+            {copyStatus}
+          </p>
+        </footer>
       </article>
     </main>
   );
